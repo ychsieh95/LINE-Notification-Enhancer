@@ -1,0 +1,148 @@
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+shot 00-app/01-conversations
+tapxy 610 616  # 完成設定.*
+shot 00-app/02-permissions
+tapxy 697 1811  # 開啟設定
+shot 01-notification-access/01-app-dialog
+tapxy 886 2525
+shot 01-notification-access/02-system-list
+tapxy 490 1632  # 通知強化 for LINE
+shot 01-notification-access/03-app-detail
+tapxy 277 1051  # 授予通知存取權
+shot 01-notification-access/04-confirm-dialog
+tapxy 656 2202  # 我已知曉.*
+shot 01-notification-access/05-risk-acknowledged
+tapxy 880 2399  # 確定.*
+shot 01-notification-access/06-allowed
+back
+back
+shot 01-notification-access/07-back-in-app
+tapxy 697 2261  # 開啟設定
+shot 02-notifications/01-system-prompt
+tapxy 609 2207  # 允許
+shot 02-notifications/02-allowed
+swipeup
+shot 03-battery-optimization/01-permissions-item
+tapxy 697 513  # 開啟設定
+shot 03-battery-optimization/02-app-dialog
+tapxy 886 2525
+shot 03-battery-optimization/03-battery-saver-page
+tapxy 257 715  # 無限制
+shot 03-battery-optimization/04-back-in-app-not-refreshed
+back
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+shot 00-app/03-setup-complete
+tapxy 1106 216  # 控制中心
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+tapxy 649 1117  # 權限授權
+swipeup
+swipeup
+shot 04-xiaomi-autostart-battery/01-suggested-items
+tapxy 697 779  # 前往設定
+shot 04-xiaomi-autostart-battery/02-app-info
+swipeup
+shot 04-xiaomi-autostart-battery/03-app-info-scrolled
+tapxy 335 1045  # 其他權限管理
+shot 04-xiaomi-autostart-battery/04-other-permissions
+start -a android.settings.SETTINGS ;
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+shot 04-xiaomi-autostart-battery/05-settings-home
+tapxy 391 939  # 應用程式設定
+shot 04-xiaomi-autostart-battery/06-apps
+tapxy 196 1468  # 授權管理
+shot 04-xiaomi-autostart-battery/07-permissions
+tapxy 250 598  # 後台啟動管理
+shot 04-xiaomi-autostart-battery/08-background-autostart
+shot 04-xiaomi-autostart-battery/09-app-in-list
+tapxy 1053 1154
+shot 04-xiaomi-autostart-battery/10-autostart-on
+start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:cc.holey.linenotificationenhancer.debug ;
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:cc.holey.linenotificationenhancer.debug ;
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+shot 04-xiaomi-autostart-battery/11-battery-saver-no-restrictions
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario conversations --es locale zh-TW ;
+shot 08-app-ui/01-conversations
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario home --es locale zh-TW ;
+shot 08-app-ui/02-control-center
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario settings --es locale zh-TW ;
+shot 08-app-ui/03-settings
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+tapxy 664 584  # ^完成設定$
+shot website-light/01-permissions
+tapxy 697 1811  # ^開啟設定$
+shot website-light/02-access-dialog
+tapxy 886 2444
+shot website-light/03-access-list
+tapxy 490 1632  # 通知強化 for LINE
+shot website-light/04-access-detail
+tapxy 277 1051  # 授予通知存取權
+tapxy 656 2202
+shot website-light/05-access-risk
+tapxy 880 2399  # ^確定$
+back
+back
+tapxy 697 2261
+shot website-light/06-notifications-prompt
+tapxy 609 2207  # ^允許$
+tapxy 697 1806
+shot website-light/07-battery-dialog
+tapxy 886 2444  # ^允許$
+shot website-light/08-battery-saver
+tapxy 257 715  # ^無限制$
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+tapxy 1106 216  # 控制中心
+swipeup
+tapxy 649 1117  # ^權限授權$
+swipeup
+shot website-light/09-maker-item
+start -a android.settings.SETTINGS ;
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+tapxy 391 939  # ^應用程式設定$
+tapxy 196 1468  # ^授權管理$
+shot website-light/10-permissions-menu
+tapxy 250 598  # ^後台啟動管理$
+tapxy 1100 2264
+shot website-light/11-autostart-on
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+shot website-light/12-done

@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Its own task affinity lets every Demo Mode tap run this entry point instead of resuming the app task. -->
+        <activity android:name=".ScreenshotDemoActivity" android:exported="true" android:taskAffinity="cc.holey.linenotificationenhancer.demo" android:excludeFromRecents="true" android:noHistory="true">
+            <intent-filter>
+                <action android:name="cc.holey.linenotificationenhancer.SCREENSHOT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- Debug-only launcher icon: opens demo mode on Conversations without ADB. -->
+        <activity-alias android:name=".DemoLauncher" android:targetActivity=".ScreenshotDemoActivity" android:exported="true" android:icon="@mipmap/app_icon_1_orange" android:label="@string/demo_launcher_label">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>

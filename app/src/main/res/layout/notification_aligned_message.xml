@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/aligned_message"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:autoLink="web"
+    android:ellipsize="end"
+    android:fontFamily="sans-serif"
+    android:maxLines="2"
+    android:paddingTop="2dp"
+    android:textColor="@color/notification_text_secondary"
+    android:textColorLink="@color/notification_text_secondary"
+    android:textSize="17sp" />

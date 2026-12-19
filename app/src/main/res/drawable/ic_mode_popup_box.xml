@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- An arrow rising out of an open box: notifications pop up on screen. -->
+    <path android:strokeColor="#087F5B" android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M4,10V18.5A2,2 0,0 0,6,20.5H18A2,2 0,0 0,20,18.5V10" />
+    <path android:strokeColor="#087F5B" android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,15V2.75" />
+    <path android:strokeColor="#087F5B" android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,6.75L12,2.75L16,6.75" />
+</vector>

@@ -1,0 +1,32 @@
+<resources>
+    <!-- Base tokens for the default Green accent. ColorSettings swaps the accent-tinted tokens for the other accents. -->
+    <color name="page_background">#F3F6F3</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="accent">#0A7A53</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="ink">#12211B</color>
+    <color name="muted">#5A6A62</color>
+    <color name="divider">#DFE7E2</color>
+    <color name="accent_surface">#DBF1E5</color>
+    <color name="selected_surface">#C8EAD7</color>
+    <color name="neutral_surface">#EBF0EC</color>
+    <color name="paused_surface">#ECEEEC</color>
+    <color name="paused_text">#5F6661</color>
+    <color name="disabled_surface">#ECEFEC</color>
+    <color name="disabled_text">#79847E</color>
+    <color name="danger_text">#B3261E</color>
+    <color name="warning_text">#7A4A00</color>
+    <color name="warning_surface">#FFF1D6</color>
+    <color name="danger_surface">#FCE8E6</color>
+    <color name="danger_fill">#B3261E</color>
+    <color name="scrim">#52000000</color>
+    <color name="accent_blue">#2A5BD7</color>
+    <color name="accent_yellow">#7C5C00</color>
+    <color name="accent_gray">#45494D</color>
+    <color name="notification_text_primary">#DE000000</color>
+    <color name="notification_text_secondary">#C0000000</color>
+    <!-- Incoming LINE call buttons: the usual call colors, the same in every theme and accent. -->
+    <color name="call_answer">#1E8E3E</color>
+    <color name="call_decline">#D93025</color>
+    <color name="on_call_button">#FFFFFF</color>
+</resources>

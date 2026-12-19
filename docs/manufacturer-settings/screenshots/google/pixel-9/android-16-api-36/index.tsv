@@ -1,0 +1,10 @@
+screen	file	foreground_activity	build_fingerprint	captured_at
+notification-access	notification-access.png	com.android.settings/.Settings$NotificationAccessSettingsActivity	google/tokay/tokay:16/CP1A.260505.005/15081906:user/release-keys	2026-12-10T11:57:14Z
+notification-access-app	notification-access-app.png	com.android.settings/.Settings$NotificationAccessDetailsActivity	google/tokay/tokay:16/CP1A.260505.005/15081906:user/release-keys	2026-12-10T11:57:25Z
+battery-optimization	battery-optimization.png	com.android.settings/.spa.SpaActivity	google/tokay/tokay:16/CP1A.260505.005/15081906:user/release-keys	2026-12-10T11:57:35Z
+battery-optimization-request	battery-optimization-request.png	com.android.settings/.fuelgauge.RequestIgnoreBatteryOptimizations	google/tokay/tokay:16/CP1A.260505.005/15081906:user/release-keys	2026-12-10T11:57:45Z
+app-info	app-info.png	com.android.settings/.spa.SpaActivity	google/tokay/tokay:16/CP1A.260505.005/15081906:user/release-keys	2026-12-10T11:57:55Z
+app-battery	app-battery.png	com.android.settings/.SubSettings	google/tokay/tokay:16/CP1A.260505.005/15081906:user/release-keys	2026-12-10T11:58:10Z
+maker-battery	maker-battery.png	com.android.settings/.Settings$PowerUsageSummaryActivity	google/tokay/tokay:16/CP1A.260505.005/15081906:user/release-keys	2026-12-10T11:58:21Z
+app-home	app-home.png	cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ControlCenterActivity	google/tokay/tokay:16/CP1A.260505.005/15081906:user/release-keys	2026-12-10T11:58:31Z
+app-settings	app-settings.png	cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.SettingsActivity	google/tokay/tokay:16/CP1A.260505.005/15081906:user/release-keys	2026-12-10T11:58:41Z

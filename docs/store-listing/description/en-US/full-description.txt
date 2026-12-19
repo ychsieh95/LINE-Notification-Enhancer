@@ -1,0 +1,33 @@
+Notification Enhancer for LINE organizes message text from LINE notifications by conversation, letting you quickly review recent message previews without opening LINE.
+
+Key features:
+
+• Group messages from the same conversation into one continuously updated notification
+• Expand notifications to review recent messages in order
+• Choose pop-up, quiet, or muted notifications for each conversation
+• Keep or replace the original LINE notifications
+• Open the corresponding LINE conversation directly from a notification
+• Customize notification layouts, themes, accent colors, and app icons
+• Export and import conversation settings and selected message previews
+• Optionally show sticker images instead of only “sent a sticker”
+• Pop up incoming LINE calls with Answer, Decline, and Ignore when LINE’s own pop-ups are off, as a notification or a full-screen call screen on the lock screen
+• Mute a chat while still previewing its messages
+• Pin conversations to the top, and swipe or long press a conversation for quick actions such as mute, change notification mode, or delete
+• Read conversations as chat bubbles, with a link to the full message in LINE when a long message is cut off
+• Choose the order of call buttons and notification buttons
+• Hide conversations from the list without deleting them
+• Use the app in English or Traditional Chinese
+
+Privacy-focused:
+
+• Network used only for optional sticker images, off by default, and for messages you choose to send from Report or suggest
+• No ads or analytics
+• Every feature is free; Support development is an optional one-time contribution through Google Play
+• Message previews are kept in the app’s private on-device storage, never uploaded
+• Each conversation keeps 100 messages by default, adjustable from 1 to 500 or Unlimited; auto-clear defaults to Never and offers 1, 3, 7, and 30-day options
+• Choose Memory only to make message previews disappear when the app process stops
+• Message previews are not saved to a database unless you intentionally export a backup
+
+Android notification access is required to read and organize LINE notifications. The app can only capture content displayed in notifications. It cannot recover images, hidden text, or previous chat history.
+
+This is an independent project and is not affiliated with LINE. Requires Android 8.0 or later.

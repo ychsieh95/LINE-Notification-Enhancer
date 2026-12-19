@@ -1,0 +1,56 @@
+# Release archives: signed bundles and R8 mappings kept outside disposable build output
+releases/
+
+# Gradle caches and build output (all modules)
+.gradle/
+build/
+.kotlin/
+
+# Local Android SDK and native build configuration
+local.properties
+.cxx/
+.externalNativeBuild/
+
+# Signing keystores
+*.jks
+*.keystore
+*.pem
+*.p12
+*.pfx
+
+# Local secrets and signing configuration
+.signing/
+.env
+.env.*
+key.properties
+signing.properties
+
+# Exported backups can contain private conversations
+*.lne
+
+# Local coding-agent and cloud tool folders that can hold credentials
+.agents/
+.aws/
+.codex/
+
+# IDE settings and module files
+.idea/
+*.iml
+
+# Python tooling caches
+__pycache__/
+*.py[cod]
+
+# Temporary files
+tmp/
+*.tmp
+*.swp
+*.swo
+*~
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+
+# Reproducible emulator captures (curated documentation images remain tracked)
+screenshots/generated/

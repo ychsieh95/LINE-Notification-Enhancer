@@ -1,0 +1,88 @@
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+shot 00-app/01-conversations
+tapxy 540 622  # 完成設定.*
+shot 00-app/02-permissions
+tapxy 616 1657  # 開啟設定
+shot 01-notification-access/01-app-dialog
+tapxy 785 2313  # 開啟設定
+shot 01-notification-access/02-system-list
+tapxy 389 1678  # 通知強化 for LINE
+shot 01-notification-access/03-app-detail
+tapxy 231 880  # 授予通知存取權
+shot 01-notification-access/04-confirm-dialog
+tapxy 540 1791  # 允許
+shot 01-notification-access/05-allowed
+back
+back
+shot 01-notification-access/06-back-in-app
+tapxy 616 2047  # 開啟設定
+shot 02-notifications/01-system-prompt
+tapxy 540 1379  # 允許
+shot 02-notifications/02-allowed
+swipeup
+shot 03-battery-optimization/01-permissions-item
+tapxy 616 1167  # 開啟設定
+shot 03-battery-optimization/02-app-dialog
+tapxy 785 2313  # 允許
+shot 03-battery-optimization/03-system-request
+tapxy 867 1503  # 允許
+swipedown
+shot 03-battery-optimization/04-setup-complete
+swipeup
+swipeup
+shot 04-suggested/01-suggested-items
+tapxy 616 1260  # 前往設定
+shot 05-keep-app-active/01-app-info
+shot 05-keep-app-active/02-unused-app-settings
+swipeup
+shot 05-keep-app-active/02-unused-app-settings
+swipedown
+tapxy 255 2372  # 應用程式電池用量
+shot 06-background-usage/01-app-battery-usage
+tapxy 231 1208  # 允許在背景使用
+shot 06-background-usage/02-unrestricted
+back
+back
+back
+tapxy 616 1960  # 前往設定
+shot 07-manufacturer-battery/01-battery-saver
+back
+shot 07-manufacturer-battery/02-setup-done
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario conversations --es locale zh-TW ;
+shot 08-app-ui/01-conversations
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario home --es locale zh-TW ;
+shot 08-app-ui/02-control-center
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario settings --es locale zh-TW ;
+shot 08-app-ui/03-settings
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+tapxy 587 595  # ^完成設定$
+shot website-light/01-permissions
+tapxy 616 1657  # ^開啟設定$
+shot website-light/02-access-dialog
+tapxy 785 2250  # ^開啟設定$
+shot website-light/03-access-list
+tapxy 389 1678  # 通知強化 for LINE
+tapxy 231 880  # ^授予通知存取權$
+shot website-light/04-access-confirm
+tapxy 540 1791  # ^允許$
+back
+back
+tapxy 616 2047
+shot website-light/05-notifications-prompt
+tapxy 540 1379  # ^允許$
+tapxy 616 1736
+shot website-light/06-battery-dialog
+tapxy 785 2250  # ^允許$
+shot website-light/07-battery-confirm
+tapxy 867 1503  # ^允許$
+start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:cc.holey.linenotificationenhancer.debug ;
+tapxy 255 2057  # 應用程式電池用量
+shot website-light/08-battery-usage
+back
+swipeup
+shot website-light/09-unused-off
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+tapxy 980 271  # 控制中心
+swipeup
+tapxy 573 1085  # ^權限授權$
+shot website-light/10-done

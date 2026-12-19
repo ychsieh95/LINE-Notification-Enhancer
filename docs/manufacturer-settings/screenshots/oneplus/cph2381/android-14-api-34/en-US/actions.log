@@ -1,0 +1,80 @@
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+shot 00-app/01-conversations
+tapxy 540 611  # Finish setup.*
+shot 00-app/02-permissions
+tapxy 627 2050  # Open settings
+shot 01-notification-access/01-app-dialog
+tapxy 781 2240
+shot 01-notification-access/02-system-list
+tapxy 558 1855  # Notification Enhancer for LINE
+shot 01-notification-access/03-app-detail
+tapxy 459 865  # Allow notification access
+shot 01-notification-access/04-confirm-dialog
+tapxy 786 2118  # Allow
+shot 01-notification-access/05-allowed
+back
+back
+shot 01-notification-access/06-back-in-app
+swipeup
+tapxy 627 1041  # Open settings
+shot 02-notifications/01-system-prompt
+tapxy 540 1269  # Allow
+shot 02-notifications/02-allowed
+shot 03-battery-optimization/01-permissions-item
+tapxy 627 1920  # Open settings
+shot 03-battery-optimization/02-app-dialog
+tapxy 781 2240
+shot 03-battery-optimization/03-system-request
+tapxy 873 1480  # Allow
+shot 03-battery-optimization/04-done
+swipeup
+swipeup
+shot 04-oppo-auto-launch-background/01-suggested-items
+tapxy 627 464  # Review settings
+shot 04-oppo-auto-launch-background/02-app-info
+tapxy 245 1548  # Battery usage
+shot 04-oppo-auto-launch-background/03-battery-usage
+tapxy 459 779  # Allow background activity
+shot 04-oppo-auto-launch-background/04-background-activity-dialog
+tapxy 786 2118  # ^Allow$
+shot 04-oppo-auto-launch-background/05-background-activity-on
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+shot 00-app/03-setup-complete
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario conversations --es locale en-US ;
+shot 08-app-ui/01-conversations
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario home --es locale en-US ;
+shot 08-app-ui/02-control-center
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario settings --es locale en-US ;
+shot 08-app-ui/03-settings
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+tapxy 594 582  # Finish setup
+shot website-light/01-permissions
+tapxy 627 2050  # ^Open settings$
+shot website-light/02-access-dialog
+tapxy 781 2154
+shot website-light/03-access-list
+tapxy 558 1855  # Notification Enhancer for LINE
+shot website-light/04-access-detail
+tapxy 459 865  # Allow notification access
+shot website-light/05-access-confirm
+tapxy 786 2118  # ^Allow$
+back
+back
+tapxy 627 1591
+shot website-light/06-notifications-prompt
+tapxy 540 1269  # ^Allow$
+tapxy 627 1830
+shot website-light/07-battery-dialog
+tapxy 781 2154  # ^Allow$
+shot website-light/08-battery-confirm
+tapxy 873 1480  # ^Allow$
+shot website-light/09-maker-item
+tapxy 627 2022
+shot website-light/10-app-info
+tapxy 245 1548  # ^Battery usage$
+tapxy 459 779  # ^Allow background activity$
+shot website-light/11-background-activity
+tapxy 786 2118  # ^Allow$
+shot website-light/12-background-activity-on
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+shot website-light/13-done

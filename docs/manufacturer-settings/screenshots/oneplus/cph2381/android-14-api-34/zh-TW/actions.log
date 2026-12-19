@@ -1,0 +1,81 @@
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+shot 00-app/01-conversations
+tapxy 540 611  # 完成設定.*
+shot 00-app/02-permissions
+tapxy 627 1810  # 開啟設定
+shot 01-notification-access/01-app-dialog
+tapxy 781 2240
+shot 01-notification-access/02-system-list
+tapxy 441 999  # 通知強化 for LINE
+shot 01-notification-access/03-app-detail
+tapxy 459 865  # 授予通知存取權
+shot 01-notification-access/04-confirm-dialog
+tapxy 786 2118  # 允許
+shot 01-notification-access/05-allowed
+back
+back
+shot 01-notification-access/06-back-in-app
+swipeup
+tapxy 627 762  # 開啟設定
+shot 02-notifications/01-system-prompt
+tapxy 540 1272  # 允許
+shot 02-notifications/02-allowed
+shot 03-battery-optimization/01-permissions-item
+tapxy 627 1680  # 開啟設定
+shot 03-battery-optimization/02-app-dialog
+tapxy 781 2240
+shot 03-battery-optimization/03-system-request
+tapxy 873 1480  # 允許
+shot 03-battery-optimization/04-done
+swipeup
+swipeup
+shot 04-oppo-auto-launch-background/01-suggested-items
+tapxy 627 557  # 前往設定
+shot 04-oppo-auto-launch-background/02-app-info
+tapxy 192 1548  # 耗電管理
+shot 04-oppo-auto-launch-background/03-battery-usage
+tapxy 459 719  # 允許完全背景行為
+shot 04-oppo-auto-launch-background/04-background-activity-dialog
+tapxy 786 2118  # ^允許$
+shot 04-oppo-auto-launch-background/05-background-activity-on
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+shot 00-app/03-setup-complete
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario conversations --es locale zh-TW ;
+shot 08-app-ui/01-conversations
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario home --es locale zh-TW ;
+shot 08-app-ui/02-control-center
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario settings --es locale zh-TW ;
+shot 08-app-ui/03-settings
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+tapxy 594 582  # ^完成設定$
+shot website-light/01-permissions
+tapxy 627 1810  # ^開啟設定$
+shot website-light/02-access-dialog
+tapxy 781 2154
+shot website-light/03-access-list
+tapxy 441 999  # 通知強化 for LINE
+shot website-light/04-access-detail
+tapxy 459 865  # ^授予通知存取權$
+shot website-light/05-access-confirm
+tapxy 786 2118  # ^允許$
+back
+back
+tapxy 627 1297
+shot website-light/06-notifications-prompt
+tapxy 540 1272  # ^允許$
+tapxy 627 1576
+shot website-light/07-battery-dialog
+tapxy 781 2154  # ^允許$
+shot website-light/08-battery-confirm
+tapxy 873 1480  # ^允許$
+shot website-light/09-maker-item
+tapxy 627 1916
+shot website-light/10-app-info
+tapxy 192 1548  # ^耗電管理$
+tapxy 459 719  # ^允許完全背景行為$
+shot website-light/11-background-activity
+tapxy 786 2118  # ^允許$
+shot website-light/12-background-activity-on
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+shot website-light/13-done
+shot website-light/10-app-info

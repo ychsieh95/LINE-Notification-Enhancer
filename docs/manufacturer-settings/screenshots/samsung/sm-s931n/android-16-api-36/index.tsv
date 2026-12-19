@@ -1,0 +1,9 @@
+screen	file	foreground_activity	build_fingerprint	captured_at
+notification-access	notification-access.png	com.android.settings/.Settings$NotificationAccessSettingsActivity	samsung/pa1qksx/pa1q:16/BP2A.250605.031.A3/S931NKSS9BZCH_OKR9BZCH:user/release-keys	2026-12-10T12:00:15Z
+notification-access-app	notification-access-app.png	com.android.settings/.Settings$NotificationAccessDetailsActivity	samsung/pa1qksx/pa1q:16/BP2A.250605.031.A3/S931NKSS9BZCH_OKR9BZCH:user/release-keys	2026-12-10T12:00:24Z
+battery-optimization	battery-optimization.png	com.android.settings/.Settings$AppBatteryUsageActivity	samsung/pa1qksx/pa1q:16/BP2A.250605.031.A3/S931NKSS9BZCH_OKR9BZCH:user/release-keys	2026-12-10T12:00:33Z
+battery-optimization-request	battery-optimization-request.png	com.android.settings/.fuelgauge.RequestIgnoreBatteryOptimizations	samsung/pa1qksx/pa1q:16/BP2A.250605.031.A3/S931NKSS9BZCH_OKR9BZCH:user/release-keys	2026-12-10T12:00:43Z
+app-info	app-info.png	com.android.settings/.applications.InstalledAppDetails	samsung/pa1qksx/pa1q:16/BP2A.250605.031.A3/S931NKSS9BZCH_OKR9BZCH:user/release-keys	2026-12-10T12:00:52Z
+maker-battery	maker-battery.png	com.samsung.android.lool/com.samsung.android.sm.battery.ui.BatteryActivity	samsung/pa1qksx/pa1q:16/BP2A.250605.031.A3/S931NKSS9BZCH_OKR9BZCH:user/release-keys	2026-12-10T12:01:09Z
+app-home	app-home.png	cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ControlCenterActivity	samsung/pa1qksx/pa1q:16/BP2A.250605.031.A3/S931NKSS9BZCH_OKR9BZCH:user/release-keys	2026-12-10T12:01:19Z
+app-settings	app-settings.png	cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.SettingsActivity	samsung/pa1qksx/pa1q:16/BP2A.250605.031.A3/S931NKSS9BZCH_OKR9BZCH:user/release-keys	2026-12-10T12:01:28Z

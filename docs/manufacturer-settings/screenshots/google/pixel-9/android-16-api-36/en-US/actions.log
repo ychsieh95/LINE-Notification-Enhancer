@@ -1,0 +1,103 @@
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+shot 00-app/01-conversations
+tapxy 540 611  # Finish setup.*
+shot 00-app/02-permissions
+tapxy 616 1695  # Open settings
+shot 01-notification-access/01-app-dialog
+tapxy 785 2313  # Open settings
+shot 01-notification-access/02-system-list
+tapxy 523 1866  # Notification Enhancer for LINE
+shot 01-notification-access/03-app-detail
+tapxy 333 871  # Allow notification access
+shot 01-notification-access/04-confirm-dialog
+tapxy 540 1854  # Allow
+shot 01-notification-access/05-allowed
+back
+back
+shot 01-notification-access/06-back-in-app
+tapxy 616 2121  # Open settings
+shot 02-notifications/01-system-prompt
+tapxy 540 1410  # Allow
+shot 02-notifications/02-allowed
+swipeup
+shot 03-battery-optimization/01-permissions-item
+tapxy 616 1221  # Open settings
+shot 03-battery-optimization/02-app-dialog
+tapxy 785 2313  # Allow
+shot 03-battery-optimization/03-system-request
+tapxy 855 1504  # Allow
+swipedown
+shot 03-battery-optimization/04-setup-complete
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+shot 04-suggested/01-suggested-items
+tapxy 616 1192  # Review settings
+shot 05-keep-app-active/01-app-info
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+swipeup
+shot 05-keep-app-active/02-unused-app-settings
+swipedown
+swipedown
+tapxy 271 2359  # App battery usage
+shot 06-background-usage/01-app-battery-usage
+tapxy 330 1194  # Allow background usage
+shot 06-background-usage/02-unrestricted
+back
+back
+back
+tapxy 616 1960  # Review settings
+shot 07-manufacturer-battery/01-battery-saver
+back
+shot 07-manufacturer-battery/02-setup-done
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario conversations --es locale en-US ;
+shot 08-app-ui/01-conversations
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario home --es locale en-US ;
+shot 08-app-ui/02-control-center
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario settings --es locale en-US ;
+shot 08-app-ui/03-settings
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+tapxy 587 586  # Finish setup
+shot website-light/01-permissions
+tapxy 616 1695  # ^Open settings$
+shot website-light/02-access-dialog
+tapxy 785 2250  # ^Open settings$
+shot website-light/03-access-list
+tapxy 523 1866  # Notification Enhancer for LINE
+tapxy 333 871  # Allow notification access
+shot website-light/04-access-confirm
+tapxy 540 1854  # ^Allow$
+back
+back
+tapxy 616 2121
+shot website-light/05-notifications-prompt
+tapxy 540 1410  # ^Allow$
+tapxy 616 1805
+shot website-light/06-battery-dialog
+tapxy 785 2250  # ^Allow$
+shot website-light/07-battery-confirm
+tapxy 855 1504  # ^Allow$
+start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:cc.holey.linenotificationenhancer.debug ;
+tapxy 271 2044  # App battery usage
+shot website-light/08-battery-usage
+back
+swipeup
+shot website-light/09-unused-off
+start -n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LauncherActivity ;
+tapxy 980 266  # Control center
+swipeup
+tapxy 573 1103  # ^Permissions$
+shot website-light/10-done

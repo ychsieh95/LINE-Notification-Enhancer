@@ -1,0 +1,102 @@
+Model requested: pa1qksx/36   Reservation: 209apclq8c434   Serial: localhost:43341
+Device: samsung SM-S931N (pa1q)
+Android: 16 (API 36), build BP2A.250605.031.A3.S931NKSS9BZCH
+Skin: miui= hyperos= oneui=80000 coloros= oplus= vivo=
+Locale: ko-KR ko-KR
+adb shell id: uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
+
+UI hierchary dumped to: /sdcard/window.xml
+UI Automator: OK
+APK install: OK
+notification-access: captured (-a android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+notification-access-app: captured (-a android.settings.NOTIFICATION_LISTENER_DETAIL_SETTINGS --es android.provider.extra.NOTIFICATION_LISTENER_COMPONENT_NAME cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LineNotificationService)
+battery-optimization: captured (-a android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+battery-optimization-request: captured (-a android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS -d package:cc.holey.linenotificationenhancer.debug)
+app-info: captured (-a android.settings.APPLICATION_DETAILS_SETTINGS -d package:cc.holey.linenotificationenhancer.debug)
+app-battery: UNSUPPORTED on this device (no candidate opened)
+autostart: UNSUPPORTED on this device (no candidate opened)
+maker-battery: captured (-n com.samsung.android.lool/com.samsung.android.sm.battery.ui.BatteryActivity)
+app-home: captured (-n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario home --es locale en-US)
+app-settings: captured (-n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario settings --es locale en-US)
+
+Manufacturer settings activities (names matching start/battery/power/background/sleep):
+  com.samsung.android.lool/androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy
+  com.samsung.android.lool/androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy
+  com.samsung.android.lool/androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy
+  com.samsung.android.lool/androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver
+  com.samsung.android.lool/androidx.work.impl.background.systemalarm.RescheduleReceiver
+  com.samsung.android.lool/com.samsung.android.sm.autocare.receiver.AutoCareReceiver
+  com.samsung.android.lool/com.samsung.android.sm.autocare.service.AutoCareNotificationService
+  com.samsung.android.lool/com.samsung.android.sm.autocare.ui.AutoCareActivity
+  com.samsung.android.lool/com.samsung.android.sm.autocare.ui.AutoCareDeeplinkActivity
+  com.samsung.android.lool/com.samsung.android.sm.autocare.ui.AutoRestartActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.bridge.ExternalBatteryProvider
+  com.samsung.android.lool/com.samsung.android.sm.battery.longtermcharge.LtcReceiver
+  com.samsung.android.lool/com.samsung.android.sm.battery.receiver.BatteryReceiver
+  com.samsung.android.lool/com.samsung.android.sm.battery.receiver.PolicyInChinaReceiver
+  com.samsung.android.lool/com.samsung.android.sm.battery.receiver.RunestoneStateReceiver
+  com.samsung.android.lool/com.samsung.android.sm.battery.service.AppRestrictionNotificationService
+  com.samsung.android.lool/com.samsung.android.sm.battery.service.AppWidgetUnbindNotificationService
+  com.samsung.android.lool/com.samsung.android.sm.battery.service.BatteryDeteriorationNotificationService
+  com.samsung.android.lool/com.samsung.android.sm.battery.service.BatteryProtectionInitService
+  com.samsung.android.lool/com.samsung.android.sm.battery.service.PolicyInChinaService
+  com.samsung.android.lool/com.samsung.android.sm.battery.service.RoleConflictDeepSleepService
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.BatteryActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.BatteryAdvancedMenuActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.fastwirelesscharging.FastWirelessActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.graph.Last7DaysGraphActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.graph.LastChargeGraphActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.graph.PowerUsageSummary
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.issue.BatteryIssueFixAnimActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.mode.BatteryModeTile
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.mode.BatterySaverSettingsActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.mode.PowerModeSettingsBixbyActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.mode.PowerModeSettingsDeepLinkActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.protection.BatteryProtectionActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.protection.BatteryProtectionTileDialogActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.setting.AdaptiveBatteryMenuActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.setting.AppPowerManagementActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.setting.EnhancedProcessingActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.setting.PerformanceOptimizationActivity
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.setting.PolicyInChinaDialog
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.setting.tile.BatteryProtectionTile
+  com.samsung.android.lool/com.samsung.android.sm.battery.ui.usage.CheckableAppListActivity
+  com.samsung.android.lool/com.samsung.android.sm.external.bixby.BixbyStarter
+  com.samsung.android.lool/com.samsung.android.sm.external.externalsetting.SettingsBatterySearchProvider
+  com.samsung.android.lool/com.samsung.android.sm.external.scpm.restart.ScpmRestartSettingsReceiver
+  com.samsung.android.lool/com.samsung.android.sm.external.scpm.restart.ScpmRestartSettingsService
+  com.samsung.android.lool/com.samsung.android.sm.external.service.BatteryDeteriorationService
+  com.samsung.android.lool/com.samsung.android.sm.powermode.receiver.AIPowerSavingReceiver
+  com.samsung.android.lool/com.samsung.android.sm.powermode.receiver.CarrierChangedReceiver
+  com.samsung.android.lool/com.samsung.android.sm.powermode.receiver.PowerMode5GPolicyReceiver
+  com.samsung.android.lool/com.samsung.android.sm.powermode.service.AIPowerSavingIntentService
+  com.samsung.android.lool/com.samsung.android.sm.powermode.service.PowerMode5GPolicyService
+  com.samsung.android.lool/com.samsung.android.sm.powermode.service.PowerModeInitServiceForVOS
+  com.samsung.android.lool/com.samsung.android.sm.powermode.ui.AdaptivePowerSavingActivity
+  com.samsung.android.lool/com.samsung.android.sm.powermode.ui.PowerModeSettingsActivity
+  com.samsung.android.lool/com.samsung.android.sm.powershare.PowerShareTileService
+  com.samsung.android.lool/com.samsung.android.sm.powershare.receiver.PowerShareBatteryEventReceiver
+  com.samsung.android.lool/com.samsung.android.sm.powershare.receiver.PowerShareNotificationReceiver
+  com.samsung.android.lool/com.samsung.android.sm.powershare.receiver.PowerShareRxConnectionReceiver
+  com.samsung.android.lool/com.samsung.android.sm.powershare.service.PowerShareBatteryEventService
+  com.samsung.android.lool/com.samsung.android.sm.powershare.service.PowerShareBixbyService
+  com.samsung.android.lool/com.samsung.android.sm.powershare.service.PowerShareCoverScreenService
+  com.samsung.android.lool/com.samsung.android.sm.powershare.service.PowerShareNotification
+  com.samsung.android.lool/com.samsung.android.sm.powershare.service.PowerShareSensorService
+  com.samsung.android.lool/com.samsung.android.sm.powershare.service.PowerShareSubDisplayService
+  com.samsung.android.lool/com.samsung.android.sm.powershare.service.PowerShareTimerService
+  com.samsung.android.lool/com.samsung.android.sm.powershare.ui.PowerShareActivity
+  com.samsung.android.lool/com.samsung.android.sm.powershare.ui.PowerShareDetailActivity
+  com.samsung.android.lool/com.samsung.android.sm.powershare.ui.PowerShareSubActivity
+  com.samsung.android.lool/com.samsung.android.sm.routine.v3.actions.ui.RoutineProtectionBatteryActivity
+  com.samsung.android.lool/com.samsung.android.sm.routine.v3.actions.ui.RoutineProtectionBatteryDialog
+  com.samsung.android.lool/com.samsung.android.sm.scheduled.optimize.AutoOptimizationActivity
+  com.samsung.android.lool/com.samsung.android.sm.scheduled.optimize.AutoOptimizationService
+  com.samsung.android.lool/com.samsung.android.sm.scheduled.reboot.autorestart.AutoRebootActivity
+  com.samsung.android.lool/com.samsung.android.sm.scheduled.reboot.autorestart.AutoRebootService
+  com.samsung.android.lool/com.samsung.android.sm.scheduled.reboot.displayissuerestart.DisplayIssueReceiver
+  com.samsung.android.lool/com.samsung.android.sm.scheduled.reboot.displayissuerestart.DisplayIssueService
+  com.samsung.android.lool/com.samsung.android.sm.scheduled.reboot.memorylowrestart.MemoryLowReceiver
+  com.samsung.android.lool/com.samsung.android.sm.scheduled.reboot.memorylowrestart.MemoryLowService
+  com.samsung.android.lool/com.samsung.android.sm.score.ui.WidgetLauncherActivity
+  com.samsung.android.lool/com.samsung.android.sm.security.model.trigger.SecurityBridgeServiceInBg

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The content description is the message text, set when the notification is built. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/aligned_sticker"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="start"
+    android:adjustViewBounds="true"
+    android:maxHeight="96dp"
+    android:maxWidth="96dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="2dp"
+    android:scaleType="fitStart"
+    tools:ignore="ContentDescription" />

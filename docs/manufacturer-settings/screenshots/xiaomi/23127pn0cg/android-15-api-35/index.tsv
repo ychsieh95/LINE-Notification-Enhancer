@@ -1,0 +1,11 @@
+screen	file	foreground_activity	build_fingerprint	captured_at
+notification-access	notification-access.png	com.android.settings/.Settings$NotificationAccessSettingsActivity	Xiaomi/houji_eea/houji:15/AQ3A.240627.003/OS2.0.109.4.VNCEUXM:user/release-keys	2026-12-10T12:02:48Z
+notification-access-app	notification-access-app.png	com.android.settings/.Settings$NotificationAccessDetailsActivity	Xiaomi/houji_eea/houji:15/AQ3A.240627.003/OS2.0.109.4.VNCEUXM:user/release-keys	2026-12-10T12:02:57Z
+battery-optimization	battery-optimization.png	com.miui.powerkeeper/.ui.HiddenAppsContainerManagementActivity	Xiaomi/houji_eea/houji:15/AQ3A.240627.003/OS2.0.109.4.VNCEUXM:user/release-keys	2026-12-10T12:03:06Z
+battery-optimization-request	battery-optimization-request.png	com.miui.securitycenter/com.miui.powercenter.legacypowerrank.PowerDetailActivity	Xiaomi/houji_eea/houji:15/AQ3A.240627.003/OS2.0.109.4.VNCEUXM:user/release-keys	2026-12-10T12:03:16Z
+app-info	app-info.png	com.miui.securitycenter/com.miui.appmanager.ApplicationsDetailsActivity	Xiaomi/houji_eea/houji:15/AQ3A.240627.003/OS2.0.109.4.VNCEUXM:user/release-keys	2026-12-10T12:03:25Z
+app-battery	app-battery.png	com.miui.securitycenter/com.miui.powercenter.legacypowerrank.PowerDetailActivity	Xiaomi/houji_eea/houji:15/AQ3A.240627.003/OS2.0.109.4.VNCEUXM:user/release-keys	2026-12-10T12:03:40Z
+autostart	autostart.png	com.miui.securitycenter/com.miui.permcenter.autostart.AutoStartManagementActivity	Xiaomi/houji_eea/houji:15/AQ3A.240627.003/OS2.0.109.4.VNCEUXM:user/release-keys	2026-12-10T12:03:50Z
+maker-battery	maker-battery.png	com.miui.powerkeeper/.ui.HiddenAppsConfigActivity	Xiaomi/houji_eea/houji:15/AQ3A.240627.003/OS2.0.109.4.VNCEUXM:user/release-keys	2026-12-10T12:03:59Z
+app-home	app-home.png	cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ControlCenterActivity	Xiaomi/houji_eea/houji:15/AQ3A.240627.003/OS2.0.109.4.VNCEUXM:user/release-keys	2026-12-10T12:04:09Z
+app-settings	app-settings.png	cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.SettingsActivity	Xiaomi/houji_eea/houji:15/AQ3A.240627.003/OS2.0.109.4.VNCEUXM:user/release-keys	2026-12-10T12:05:15Z

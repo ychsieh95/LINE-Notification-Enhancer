@@ -1,0 +1,22 @@
+Model requested: tokay/36   Reservation: 345z7nod5lp5e   Serial: localhost:43985
+Device: Google Pixel 9 (tokay)
+Android: 16 (API 36), build CP1A.260505.005
+Skin: miui= hyperos= oneui= coloros= oplus= vivo=
+Locale:  en-US
+adb shell id: uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
+
+UI hierchary dumped to: /sdcard/window.xml
+UI Automator: OK
+APK install: OK
+notification-access: captured (-a android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+notification-access-app: captured (-a android.settings.NOTIFICATION_LISTENER_DETAIL_SETTINGS --es android.provider.extra.NOTIFICATION_LISTENER_COMPONENT_NAME cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.LineNotificationService)
+battery-optimization: captured (-a android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+battery-optimization-request: captured (-a android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS -d package:cc.holey.linenotificationenhancer.debug)
+app-info: captured (-a android.settings.APPLICATION_DETAILS_SETTINGS -d package:cc.holey.linenotificationenhancer.debug)
+app-battery: captured (-a android.settings.APPLICATION_DETAILS_SETTINGS -d package:cc.holey.linenotificationenhancer.debug)
+autostart: UNSUPPORTED on this device (no candidate opened)
+maker-battery: captured (-a android.intent.action.POWER_USAGE_SUMMARY)
+app-home: captured (-n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario home --es locale en-US)
+app-settings: captured (-n cc.holey.linenotificationenhancer.debug/cc.holey.linenotificationenhancer.ScreenshotDemoActivity --es scenario settings --es locale en-US)
+
+Manufacturer settings activities (names matching start/battery/power/background/sleep):

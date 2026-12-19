@@ -1,0 +1,50 @@
+<resources>
+    <style name="AppTheme.Base" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorControlActivated">@color/accent</item>
+        <item name="android:colorBackground">@color/page_background</item>
+        <item name="android:colorBackgroundFloating">@color/surface</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:textColorHighlight">@color/selected_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/page_background</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">@color/page_background</item>
+        <item name="android:alertDialogTheme">@style/Sheet</item>
+    </style>
+    <style name="AppTheme" parent="AppTheme.Base" />
+    <!-- App dialogs are bottom sheets on phones and floating cards on wide screens; StyledDialogs draws the surface. -->
+    <style name="Sheet" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowMinWidthMajor">100%</item>
+        <item name="android:windowMinWidthMinor">100%</item>
+        <item name="android:backgroundDimAmount">0.36</item>
+        <item name="android:windowAnimationStyle">@style/SheetAnimation</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+    </style>
+    <style name="SheetAnimation">
+        <item name="android:windowEnterAnimation">@anim/sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/sheet_out</item>
+    </style>
+    <style name="AccentBlue" parent="">
+        <item name="android:colorAccent">@color/accent_blue</item>
+        <item name="android:colorControlActivated">@color/accent_blue</item>
+    </style>
+    <style name="AccentGreen" parent="">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorControlActivated">@color/accent</item>
+    </style>
+    <style name="AccentYellow" parent="">
+        <item name="android:colorAccent">@color/accent_yellow</item>
+        <item name="android:colorControlActivated">@color/accent_yellow</item>
+    </style>
+    <style name="AccentGray" parent="">
+        <item name="android:colorAccent">@color/accent_gray</item>
+        <item name="android:colorControlActivated">@color/accent_gray</item>
+    </style>
+</resources>

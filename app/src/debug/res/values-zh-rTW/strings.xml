@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 僅限偵錯版的啟動器項目，會以虛構聊天室開啟截圖示範模式。 -->
+    <string name="demo_launcher_label">示範模式</string>
+</resources>
