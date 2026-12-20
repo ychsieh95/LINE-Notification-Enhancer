@@ -25,6 +25,9 @@ public abstract class NavigationActivity extends Activity {
     /** A picture of the page as it was before {@link #restart}, which the rebuilt page fades out over itself. */
     private static Bitmap handoff;
     private boolean restarting;
+    /** Whether the page and its sheets are hidden because the app is locked. */
+    private boolean covered;
+    private final java.util.List<java.lang.ref.WeakReference<android.app.Dialog>> sheets = new java.util.ArrayList<>();
     protected int ACCENT, INK, MUTED, BG;
     @Override protected void attachBaseContext(Context base) {
         appliedColor = ColorSettings.value(base);
@@ -79,9 +82,48 @@ public abstract class NavigationActivity extends Activity {
             picture.recycle();
         }).start();
     }
+    /** Whether the app lock covers this page; the lock screen itself is the exception. */
+    protected boolean lockable() { return true; }
+
+    /** Hides the page and its open sheets while the app is locked, so nothing shows before the lock screen does. */
+    private boolean cover() {
+        boolean locked = lockable() && AppLock.locked(this);
+        if (locked != covered) {
+            covered = locked;
+            findViewById(android.R.id.content).setVisibility(locked ? View.INVISIBLE : View.VISIBLE);
+            sheets.forEach(this::cover);
+        }
+        return locked;
+    }
+
+    private void cover(java.lang.ref.WeakReference<android.app.Dialog> sheet) {
+        android.app.Dialog dialog = sheet.get();
+        if (dialog != null && dialog.isShowing() && dialog.getWindow() != null)
+            dialog.getWindow().getDecorView().setVisibility(covered ? View.INVISIBLE : View.VISIBLE);
+    }
+
+    /** Every sheet is reported here as it opens, since sheets are windows of their own above the page. */
+    void sheetShown(android.app.Dialog dialog) {
+        sheets.removeIf(sheet -> sheet.get() == null || !sheet.get().isShowing());
+        java.lang.ref.WeakReference<android.app.Dialog> sheet = new java.lang.ref.WeakReference<>(dialog);
+        sheets.add(sheet);
+        if (covered) cover(sheet);
+    }
+
+    @Override protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        AppLock.pageLeaving(this);
+    }
+
     @Override protected void onResume() {
         super.onResume();
+        AppLock.pageResumed(this);
         ScreenshotSettings.apply(this);
+        if (cover()) {
+            startActivity(new Intent(this, LockActivity.class).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            overridePendingTransition(0, 0);
+            return;
+        }
         // Finishes a Support development contribution left pending or unconsumed; nothing happens otherwise.
         ContributionBilling.resumed(this);
         String current = AppState.localized(this).getResources().getConfiguration().getLocales().toLanguageTags();
@@ -89,10 +131,14 @@ public abstract class NavigationActivity extends Activity {
     }
     @Override protected void onStart() {
         super.onStart();
-        screenCaptureCallback = ScreenshotSettings.startDetection(this, this instanceof StorageActivity);
+        AppLock.pageStarted(this);
+        cover();
+        // The lock screen shows no previews, and the hint leads to settings behind the lock.
+        if (lockable()) screenCaptureCallback = ScreenshotSettings.startDetection(this, this instanceof StorageActivity);
     }
     @Override protected void onStop() {
         ScreenshotSettings.stopDetection(this, screenCaptureCallback); screenCaptureCallback = null;
+        AppLock.pageStopped(isChangingConfigurations());
         super.onStop();
     }
     protected int color(int resource) { return ColorSettings.color(this, resource); }

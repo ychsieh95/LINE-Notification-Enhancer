@@ -1,4 +1,18 @@
 <resources>
+    <item name="app_lock_group" type="id" />
+    <item name="app_lock_switch" type="id" />
+    <item name="app_lock_method" type="id" />
+    <item name="app_lock_biometrics" type="id" />
+    <item name="app_lock_biometrics_setup" type="id" />
+    <item name="app_lock_timeout" type="id" />
+    <item name="app_lock_title" type="id" />
+    <item name="app_lock_message" type="id" />
+    <item name="app_lock_pattern" type="id" />
+    <item name="app_lock_digits" type="id" />
+    <item name="app_lock_timeout_minutes" type="id" />
+    <item name="app_lock_delete_digit" type="id" />
+    <item name="app_lock_use_biometrics" type="id" />
+    <item name="app_lock_forgot" type="id" />
     <item name="about_icon" type="id" />
     <item name="about_lovebirds" type="id" />
     <item name="about_version" type="id" />

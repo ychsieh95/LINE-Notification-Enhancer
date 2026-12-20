@@ -127,6 +127,7 @@ final class StyledDialogs {
             }
         }
         dialog.show();
+        if (activity instanceof NavigationActivity) ((NavigationActivity) activity).sheetShown(dialog);
         return dialog;
     }
 

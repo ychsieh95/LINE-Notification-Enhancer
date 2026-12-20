@@ -6,6 +6,16 @@ This file supplies the app’s English timeline and contains only changes that a
 
 Use `## VERSION (YYYY-MM-DD)` for release groups, newest release first (one group per version), for example `## alpha 1.1 (2026-10-31)`. Use `### Change title` for cards, followed by plain-text paragraphs. Blank lines separate paragraphs; other Markdown formatting is not rendered. Sort change titles alphabetically in English within each version, and mirror that order in README.zh-TW.md. Keep versions, release dates, and changes consistent across languages. Unsupported app languages use English. Dates appear only in version release headings, not in individual change titles. The installed version entry must match version.properties. A single upcoming version may appear first with `Unreleased` instead of a release date. Release files are archived separately from later local development builds.
 
+## 1.2.8 (2026-12-20)
+
+### App lock
+
+You can now lock the app with a 6-digit PIN or a pattern, and unlock it with a fingerprint or face on Android 9 and later. App lock is off by default. Turn it on in Control center, Storage & privacy, App lock, and use Ask to unlock again to choose how long you can be away before the app locks: every time you leave, after 1, 5, 15, or 30 minutes, after 1 hour, or after a custom time of up to one day.
+
+While the app is locked, its pages stay hidden, including in recent-app previews. Notifications and incoming call screens are not locked. After 5 wrong attempts, each further attempt needs a longer wait, from 30 seconds up to 15 minutes.
+
+The app keeps only a salted hash of your PIN or pattern, which cannot be recovered if you forget it: without fingerprint or face unlock, the only way back in is to clear the app’s data in Android settings. Backups do not include the lock. On Android 12 and earlier, App lock also blocks screenshots of the app.
+
 ## 1.2.7 (2026-12-19)
 
 ### Full-screen call screen by default

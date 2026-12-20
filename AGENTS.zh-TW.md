@@ -43,7 +43,11 @@
 - GitHub 儲存庫為 `https://github.com/ychsieh95/LINE-Notification-Enhancer`，設定為 `github` 遠端。該處絕不可出現本機開發歷史或其提交訊息。只有與開發分支沒有共同歷史的本機 `public` 分支會發布至該處，並對應至 `main`。
 - 絕不可將 `main`、`release-*` 分支、其他開發分支，或指向開發提交的標籤推送至 `github`。絕不可對其使用 `git push --all`、`git push --mirror` 或 `git push --tags`，也不可在開發分支上使用 VS Code 的「Publish Branch」命令。絕不可在 `public` 與開發分支之間合併或重定基底。
 - 僅在使用者要求時推送。請先在開發分支提交變更，再從該分支將目前的檔案以一個新提交加入 `public`，無須切換分支：`git branch -f public "$(git commit-tree 'HEAD^{tree}' -p public -m "MESSAGE")"`。`MESSAGE` 會公開，因此只描述發布的成果。
+- 更新時務必保留 `-p public`，讓新提交接續已發布的歷史。若缺少此參數，`public` 會成為不相關的新歷史，GitHub 會拒絕推送。若發生此情況，請勿強制推送：請執行 `git fetch github`，以 `git branch -f public github/main` 重設分支，再以 `-p public` 重新建立提交。
+- 發行版本時，請使用 `Release VERSION_NAME (VERSION_CODE): SUMMARY` 作為 `MESSAGE`，例如 `Release 1.2.8 (29): SUMMARY`。只有已提交的檔案會發布，因此請先檢查 `git status`。所有納入版本控制的內容都會公開，包括 `docs/update-history/project/`、`AGENTS.md` 與 `CLAUDE.md`，且即使日後移除，仍會留在公開歷史中。推送前，請檢查新增與變更的檔案（包括記錄檔與螢幕截圖）是否含有機密、個人資訊或真實訊息。
 - 推送前，請執行 `git log --oneline public` 確認只列出公開提交，並執行 `git diff HEAD public` 確認檔案一致。接著執行 `git push github`；除非使用者明確要求，否則絕不可強制推送。
+- 推送尚無 GitHub 發行版本的 `versionName` 時，`.github/workflows/release.yml` 會以標籤 `vVERSION` 發布已簽署的 APK，該標籤由 GitHub 建立於公開提交上。推送發行版本前，請以 `python3 tools/release-notes.py VERSION` 預覽其說明，並告知使用者此次推送會發布發行版本。完成後，請確認工作流程已通過且已附上 APK。
+- GitHub APK 以 `.signing/github-release.jks` 簽署，絕不使用 Play 上傳金鑰。絕不可更換該金鑰，否則已安裝的版本將無法更新。工作流程從儲存庫密鑰 `RELEASE_KEYSTORE_BASE64` 與 `RELEASE_KEYSTORE_PASSWORD` 讀取該金鑰。
 - 在開發儲存庫的新複本中，請以 `git remote add github https://github.com/ychsieh95/LINE-Notification-Enhancer.git` 與 `git config remote.github.push refs/heads/public:refs/heads/main` 設定遠端，讓 `git push github` 只發布 `public`。若該處沒有 `public`，請以 `git fetch github` 與 `git branch --no-track public github/main` 還原。
 
 ## 發行建置

@@ -19,6 +19,7 @@ Starting in version 1.2.0, if you turn on **Pop up when LINE’s pop-ups are off
 - **Post notifications** (`POST_NOTIFICATIONS`): shows the enhanced conversation notifications.
 - **Request battery optimization exemption** (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`): lets the app ask Android, after you choose Allow on the Battery optimization card, to let it run in the background so conversation notifications arrive on time. It reads no data, and you can change it later in App info → Battery.
 - **Full-screen notifications** (`USE_FULL_SCREEN_INTENT`): starting in version 1.2.0, used only for **Full-screen call screen** for LINE calls on the lock screen, which is the default starting in version 1.2.7 when you turn on call pop-ups, so a locked phone can show the call screen. It reads no data. On Android 14 and later you allow it in Android settings.
+- **Biometrics** (`USE_BIOMETRIC`): starting in version 1.2.8, used only for the optional **Fingerprint or face unlock** of App lock. Android shows the prompt and tells the app only whether it succeeded; the app never receives fingerprint or face data.
 - **Detect screen capture** (`DETECT_SCREEN_CAPTURE`): on Android 14 and later, lets the app notice a screenshot and show a reminder. It does not access or keep the captured image.
 
 You can decline or revoke these permissions; only the related feature stops working.
@@ -43,6 +44,7 @@ Downloaded images are re-encoded and kept in the app's private cache, up to 200 
 - **Conversation links:** These are always kept in process memory only.
 - **Conversation avatars:** Starting in version 1.2.1, these follow **Message preview storage**. With **Local device storage**, the avatar from LINE's notification is also saved in the app's private storage, so it survives restarts; with **Memory only**, it stays in process memory. An avatar is kept only while its conversation is listed, and is deleted when the conversation is removed, when previews are cleared, or when you switch to **Memory only**. Starting in version 1.2.4, the avatars of group members in LINE's notifications are kept the same way, with their group. Avatars are never included in backup files.
 - **Settings:** Stored in private Android `SharedPreferences`. These include app preferences, conversation identifier hashes, configured conversation names and types, enhancement settings, notification modes, and temporary mute end times. The hashes identify conversations; they do not encrypt message content.
+- **App lock:** Starting in version 1.2.8, if you turn on **Control center → Storage & privacy → App lock**, the app stores a salted hash of your PIN or pattern, the lock's settings, and the number of recent wrong attempts in its own private `SharedPreferences` file. Backups never include them, and turning App lock off deletes them.
 - **Backups:** **Export backup** writes the settings you select, and message previews only if you opt in, to a `.lne` file at a location you choose through Android's file picker. Backup files are not encrypted. They remain until you delete them, and clearing previews in the app does not delete them.
 
 The app excludes all of its data from Android cloud backup and device-to-device transfer.
@@ -51,7 +53,7 @@ The app excludes all of its data from Android cloud backup and device-to-device 
 
 - Enhanced notifications are stored by Android and can remain after the app process stops. Notification auto-clear defaults to Never and can be set to 1, 3, 7, or 30 days after the latest message.
 - On Android 11 and later, Android can cache conversation shortcut names and avatars. These shortcuts contain no message text or LINE links. The app removes expired shortcuts during periodic cleanup. It removes all of its conversation shortcuts when you clear previews or when notification access disconnects.
-- Screenshots and recent-app previews can show visible message text. **Control center → Storage & privacy → Screen privacy** can block screenshots of the app. On Android 14 and later, the app can detect a screenshot and show a reminder, but it does not access or keep the captured image.
+- Screenshots and recent-app previews can show visible message text. **Control center → Storage & privacy → Screen privacy** can block screenshots of the app, and, starting in version 1.2.8, App lock hides the app's pages in recent-app previews. On Android 14 and later, the app can detect a screenshot and show a reminder, but it does not access or keep the captured image.
 - Lock screen visibility of notifications follows your Android notification settings.
 
 ## Your controls

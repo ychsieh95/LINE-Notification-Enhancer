@@ -4,11 +4,19 @@
 
 This file records repository, tooling, documentation-maintenance, test-infrastructure, and coding-agent changes that do not belong in the update history bundled with the app. Use the same version groups and English-title ordering rules as the app history, keep this file aligned with README.zh-TW.md, and do not bundle either project-history file into the APK.
 
-## 1.2.8 (Unreleased)
+## 1.2.8 (2026-12-20)
+
+### 1.2.8 production release
+
+Prepared the 1.2.8 production release with version code 29 and the 2026-12-20 release date, which adds App lock. Updated the bilingual release documentation and the README current release, and archived the signed Play upload bundle, R8 mapping, lint results, and verification records under releases/version-29 (1.2.8), keeping every earlier release archive and the 1.2.4 screenshots unchanged.
 
 ### Agent instructions for publishing to GitHub
 
-The agent instructions in both languages now describe how to publish to the GitHub repository from a separate public branch, so that the local development history and its commit messages are never uploaded.
+The agent instructions in both languages now describe how to publish to the GitHub repository from a separate public branch, so that the local development history and its commit messages are never uploaded. They also cover updating the published history, recovering from a rejected push, reviewing files before they become public, the release workflow, and the GitHub signing key.
+
+### App lock tests and documentation
+
+The local tests now cover the app lock’s rules: valid PINs and patterns, hashes, waits after wrong attempts, and when the app locks again. Both READMEs, PRIVACY.md, and SECURITY.md describe App lock and the USE_BIOMETRIC permission.
 
 ### GitHub releases with a signed APK
 

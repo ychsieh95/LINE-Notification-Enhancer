@@ -18,7 +18,7 @@ Everything happens locally. The app has no ads or analytics. It goes online only
 - **Per-chat controls:** Choose pop-up notifications, quiet notifications, mute, or no enhancement for each conversation.
 - **Mute chats and still preview them:** Muting a chat in LINE stops its notifications, so nothing can be previewed. Instead, turn off pop-ups for LINE’s message notifications in Android settings and set the chat to Mute in this app: LINE’s notification is removed as it arrives, and the messages stay readable in Conversations.
 - **Flexible presentation:** Switch themes, accent colors, notification layouts, conversation views, and launcher icons.
-- **Local-first privacy:** Keep previews in temporary memory or private on-device storage, with configurable automatic cleanup.
+- **Local-first privacy:** Keep previews in temporary memory or private on-device storage, with configurable automatic cleanup. Starting in version 1.2.8, you can also lock the app with a PIN, a pattern, or a fingerprint or face.
 - **Portable settings:** Export and import selected settings and, when you opt in, message previews.
 - **No online account:** The app never uploads notification content. Its only network uses are the optional sticker image download, which is off by default, and messages you choose to send from Report or suggest. Starting in version 1.2.2, Support development asks Google Play for its prices and checkout; every feature stays free.
 
@@ -106,7 +106,7 @@ R8 writes `app/build/outputs/mapping/release/mapping.txt`, and AGP embeds the ma
 
 ### Current release
 
-The Play Store release is **1.2.7**, version code **28**, dated **2026-12-19**. `version.properties` supplies these values to both build paths. The app update history uses the same version and date.
+The Play Store release is **1.2.8**, version code **29**, dated **2026-12-20**. `version.properties` supplies these values to both build paths. The app update history uses the same version and date.
 
 Use the Gradle release bundle for Play Store uploads. Build and check it with `gradle :app:bundleRelease :app:lintRelease`. Sign the AAB with the existing upload key before uploading. The standalone SDK script signs development APKs with a debug key; those APKs are for local verification. Keep the signed AAB and its matching R8 `mapping.txt` together, and keep signing credentials outside version control.
 
@@ -333,6 +333,8 @@ When you select local device storage, the app writes message previews to a priva
 
 Starting in version 1.2.2, **Control center → Support development** (in **About** before version 1.2.5) uses the Google Play Billing Library, the app’s only third-party runtime library, to ask the Google Play Store app on the device for the contribution amounts and prices when you open Support development, and to open Google Play checkout when you tap an amount (**Contribute** before version 1.2.6). Google Play handles the payment, so the app never sees payment details. The app receives only the purchase status and purchase token, and keeps the 20 most recent tokens in private `SharedPreferences` so that it thanks you once per contribution. The Google Play Billing Library can send Google diagnostic information about these billing requests. Message text, names, conversations, and settings are never shared with Google Play. Builds from the standalone build script do not include the library.
 
+Starting in version 1.2.8, **Control center → Storage & privacy → App lock** can lock the app’s pages with a 6-digit PIN or a pattern of at least 4 dots. It is off by default. On Android 9 and later, **Fingerprint or face unlock** can be added, through Android’s own prompt, which tells the app only whether it succeeded; the PIN or pattern always works too. **Ask to unlock again** chooses how long you can be away before the app locks: not at all (the default), 1, 5, 15, or 30 minutes, 1 hour, or a custom time of up to 1440 minutes. The app always starts locked after its process stops. After 5 wrong attempts, each further attempt needs a wait that doubles from 30 seconds up to 15 minutes. Changing or turning off the lock asks for the PIN, pattern, fingerprint, or face again. The app stores only a salted PBKDF2 hash, the lock’s settings, and the number of recent wrong attempts, in a separate private file that backups and resets never include. A forgotten PIN or pattern cannot be recovered: use fingerprint or face unlock if it is on, or clear the app’s data in Android’s App info, which also removes its settings and previews. App lock hides the app’s pages in recent-app previews; on Android 12 and earlier, this also blocks screenshots of the app. It does not encrypt previews, and it does not lock notifications or incoming call screens.
+
 The app saves these settings in private Android `SharedPreferences`:
 
 - Global settings.
@@ -422,6 +424,7 @@ Real LINE operation needs tests on Android devices. Use Android 8 and Android 13
 | Remove all message previews. | The message previews and enhanced notifications disappear. |
 | Stop and restart the app process. | The previous in-memory message previews are absent. Active LINE notifications can supply text again. |
 | Wait until message previews expire. | The app removes expired text from its message storage. |
+| Turn on App lock, leave the app, and return. | The lock screen appears before any page, Back leaves the app, and the recent-app preview shows no page. |
 | Check the lock screen. | The display follows Android privacy settings. |
 | Collapse and expand a notification with a conversation image. | The image appears in the system avatar position, with no second image inside the message content. The expanded view shows the conversation name and message history. |
 | Receive a notification without a conversation image. | The enhanced notification uses the app icon and still shows its title and messages. |

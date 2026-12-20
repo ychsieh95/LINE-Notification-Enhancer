@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Used only for the full-screen call screen for incoming LINE calls on the lock screen, the default when call pop-ups are on. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Used only for the optional fingerprint or face unlock of the app lock, through Android's own prompt. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <application android:label="@string/app_name" android:icon="@mipmap/app_icon_1_green" android:theme="@style/AppTheme"
         android:allowBackup="false" android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules" android:supportsRtl="true">
@@ -121,6 +123,8 @@
         <activity android:name=".ControlCenterActivity" android:exported="false" />
         <activity android:name=".CallsActivity" android:exported="false" />
         <activity android:name=".StorageActivity" android:exported="false" />
+        <activity android:name=".LockActivity" android:exported="false" android:launchMode="singleTop" />
+        <activity android:name=".LockSetupActivity" android:exported="false" />
         <activity android:name=".ModeMenuTryActivity" android:exported="false" />
         <activity android:name=".GestureTryActivity" android:exported="false" />
         <service android:name=".LineNotificationService" android:label="@string/service_name"

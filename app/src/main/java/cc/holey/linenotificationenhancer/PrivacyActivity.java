@@ -10,6 +10,7 @@ public final class PrivacyActivity extends InformationActivity {
         bulletSection(parent, R.string.privacy_memory_title, R.string.privacy_memory_body);
         bulletSection(parent, R.string.privacy_system_title, R.string.privacy_system_body);
         bulletSection(parent, R.string.privacy_settings_title, R.string.privacy_settings_body);
+        bulletSection(parent, R.string.privacy_lock_title, R.string.privacy_lock_body);
         bulletSection(parent, R.string.privacy_network_title, R.string.privacy_network_body);
         bulletSection(parent, R.string.privacy_contribution_title, R.string.privacy_contribution_body);
         bulletSection(parent, R.string.privacy_control_title, R.string.privacy_control_body);

@@ -26,7 +26,11 @@ final class ScreenshotSettings {
     }
 
     static void apply(Activity activity) {
-        if (allowed(activity)) activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        boolean lock = !ScreenshotDemo.active() && AppLock.enabled(activity);
+        // With the app lock on, recent-app previews must not show pages. Before Android 13, only blocking
+        // screenshots altogether does that.
+        if (Build.VERSION.SDK_INT >= 33) activity.setRecentsScreenshotEnabled(!lock);
+        if (allowed(activity) && (!lock || Build.VERSION.SDK_INT >= 33)) activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
         else activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
     }
 
