@@ -332,7 +332,7 @@ public final class LineNotificationService extends NotificationListenerService {
             if (published && AppState.prefs(this).getBoolean("replace", false)) cancelNotification(sbn.getKey());
             // Show the text first, then repost quietly once the sticker image is cached.
             if (published && incoming != null && incoming.sticker != null)
-                StickerImages.fetch(this, incoming.sticker, () -> handler.post(() -> applyChatSettings(id)));
+                StickerImages.fetch(this, incoming.sticker, id, () -> handler.post(() -> applyChatSettings(id)));
         }
         if (changed) {
             AppState.savePreviews(this);

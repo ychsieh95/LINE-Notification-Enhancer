@@ -241,7 +241,7 @@
     <string name="notification_layout_aligned">Custom aligned</string>
     <string name="reset_controls">Reset per-chat controls</string>
     <string name="reset_controls_confirm_title">Reset all per-chat controls?</string>
-    <string name="reset_controls_confirm_message">Notification modes, enhancement choices, muted states, and remembered conversation settings will return to their defaults. Captured previews and LINE chats are unaffected.</string>
+    <string name="reset_controls_confirm_message">Notification modes, enhancement choices, muted states, and remembered conversation settings will return to their defaults. Pinned conversations are unpinned, and hidden conversations are shown again. Captured previews and LINE chats are unaffected.</string>
     <string name="reset">Reset</string>
     <string name="controls_reset">Per-chat controls reset</string>
     <string name="back">Back</string>
@@ -346,6 +346,7 @@
         <item quantity="one">Import the selected item shown above (%1$d conversation)? Only selected sections present in the file will be applied. Imported settings replace matching saved settings without clearing other items. If previews are selected, duplicates and previews outside the configured auto-clear time are skipped, and the 50-conversation and message limits apply. Imported previews do not post notifications. Android permissions and battery mode are unchanged.</item>
         <item quantity="other">Import the selected items shown above (%1$d conversations)? Only selected sections present in the file will be applied. Imported settings replace matching saved settings without clearing other items. If previews are selected, duplicates and previews outside the configured auto-clear time are skipped, and the 50-conversation and message limits apply. Imported previews do not post notifications. Android permissions and battery mode are unchanged.</item>
     </plurals>
+    <string name="import_sticker_images">This backup turns on Sticker images, which uses the network.</string>
     <string name="export_backup_done">Backup exported.</string>
     <string name="import_backup_done">Backup imported.</string>
     <string name="backup_error_title">Backup could not be completed</string>

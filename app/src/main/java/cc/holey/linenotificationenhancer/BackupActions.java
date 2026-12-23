@@ -115,6 +115,11 @@ final class BackupActions implements BackupOperationObserver {
         if ((selected & ConversationBackup.MESSAGES) != 0) labels.add(activity.getString(R.string.backup_message_previews));
         return activity.getString(R.string.backup_selected, android.text.TextUtils.join(", ", labels));
     }
+    /** Sticker images uses the network, so an import that turns it on explains that first, as the switch does. */
+    private boolean turnsOnStickerImages(ConversationBackup.Data imported) {
+        return (imported.sections & ConversationBackup.APP_SETTINGS) != 0 && imported.hasCallStickerSortScreenshot
+            && imported.stickerImages && !StickerImages.enabled(activity);
+    }
     private void openFile(boolean exporting) {
         Intent intent = new Intent(exporting ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE).setType(exporting ? "application/octet-stream" : "*/*");
@@ -155,7 +160,9 @@ final class BackupActions implements BackupOperationObserver {
             // Closing without importing, by Cancel, Back, or a tap outside, discards the read backup.
             StyledDialogs.confirm(activity, R.drawable.ic_import, R.string.import_backup,
                 summary(imported.sections) + "\n\n" + activity.getResources().getQuantityString(
-                    R.plurals.import_backup_notice, imported.entries.size(), imported.entries.size()), null,
+                    R.plurals.import_backup_notice, imported.entries.size(), imported.entries.size())
+                    + (turnsOnStickerImages(imported) ? "\n\n" + activity.getString(R.string.import_sticker_images)
+                        + "\n\n" + activity.getString(R.string.sticker_images_details) : ""), null,
                 R.string.cancel, R.string.import_backup, false, () -> {
                     operation.consume(); BackupStorage.merge(activity, imported);
                     // An imported icon choice takes effect right away, like a choice on the App icon page.

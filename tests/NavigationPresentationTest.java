@@ -932,6 +932,8 @@ public final class NavigationPresentationTest extends Instrumentation {
                 data.sections = ConversationBackup.APP_SETTINGS; data.language = "zh-TW"; data.color = "blue";
                 data.notificationLayout = "aligned";
                 data.customLayoutStyle = "inbox";
+                data.callPopups = true; data.callFullScreen = false; data.callButtonOrder = "AID"; data.stickerImages = true;
+                data.conversationSort = 2; data.oldestMessageFirst = false; data.allowScreenshots = false; data.screenshotHint = false;
                 ConversationBackup.Entry entry = new ConversationBackup.Entry(new MessageBuffer.Chat(id, "Backup scope test", false));
                 entry.configured = true; entry.mode = 1; data.entries.add(entry);
                 BackupStorage.merge(isolated, data);
@@ -939,6 +941,18 @@ public final class NavigationPresentationTest extends Instrumentation {
                     && prefs.getString("notification_layout", "").equals("aligned")
                     && prefs.getString("custom_layout_style", "").equals("inbox"), "App settings were not imported");
                 check(prefs.getInt("mode:" + id, -1) == 2, "App-only import overwrote conversation settings");
+                check(CallAlerts.enabled(isolated) && !CallAlerts.fullScreenChosen(isolated) && CallAlerts.buttonOrder(isolated).equals("AID")
+                    && StickerImages.enabled(isolated) && prefs.getInt(MainActivity.SORT_KEY, 0) == 2
+                    && prefs.getInt(MainActivity.MESSAGE_SORT_KEY, 1) == 0 && !prefs.getBoolean(ScreenshotSettings.KEY, true)
+                    && !prefs.getBoolean(ScreenshotSettings.HINT_KEY, true), "Call, sticker image, sort, or screenshot settings were not imported");
+                ConversationBackup.Data saved = BackupStorage.snapshot(isolated, ConversationBackup.APP_SETTINGS);
+                check(saved.callPopups && !saved.callFullScreen && saved.callButtonOrder.equals("AID") && saved.stickerImages
+                    && saved.conversationSort == 2 && !saved.oldestMessageFirst && !saved.allowScreenshots && !saved.screenshotHint,
+                    "Call, sticker image, sort, or screenshot settings were not exported");
+                data.hasCallStickerSortScreenshot = false; data.callPopups = false; data.stickerImages = false; data.allowScreenshots = true;
+                BackupStorage.merge(isolated, data);
+                check(CallAlerts.enabled(isolated) && StickerImages.enabled(isolated) && !prefs.getBoolean(ScreenshotSettings.KEY, true),
+                    "An older backup overwrote settings it does not have");
                 data.sections = ConversationBackup.CONVERSATION_SETTINGS;
                 data.language = "en-US"; data.color = "yellow"; data.process = false; data.replace = true;
                 BackupStorage.merge(isolated, data);

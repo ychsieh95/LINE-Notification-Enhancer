@@ -241,7 +241,7 @@
     <string name="notification_layout_aligned">自訂對齊樣式</string>
     <string name="reset_controls">重設各聊天室控制</string>
     <string name="reset_controls_confirm_title">重設所有聊天室控制？</string>
-    <string name="reset_controls_confirm_message">通知模式、強化選擇、靜音狀態及已記住的聊天室設定都會恢復預設值。不會影響已擷取的預覽與 LINE 聊天室。</string>
+    <string name="reset_controls_confirm_message">通知模式、強化選擇、靜音狀態及已記住的聊天室設定都會恢復預設值。置頂的聊天室會取消置頂，隱藏的聊天室會重新顯示。不會影響已擷取的預覽與 LINE 聊天室。</string>
     <string name="reset">重設</string>
     <string name="controls_reset">已重設各聊天室控制</string>
     <string name="back">返回</string>
@@ -338,6 +338,7 @@
     <plurals name="import_backup_notice">
         <item quantity="other">匯入上方顯示的選取項目（%1$d 個聊天室）？僅套用檔案中包含的已選取資料類別。匯入的設定會取代相同項目的已儲存設定，不會清除其他項目。若選取訊息預覽，會略過重複及超出設定之自動清除時間的預覽，且仍受 50 個聊天室與訊息數量上限限制。匯入的預覽不會發出通知，也不會變更 Android 權限或電池模式。</item>
     </plurals>
+    <string name="import_sticker_images">此備份會開啟使用網路的「貼圖圖片」。</string>
     <string name="export_backup_done">備份已匯出。</string>
     <string name="import_backup_done">備份已匯入。</string>
     <string name="backup_error_title">無法完成備份操作</string>

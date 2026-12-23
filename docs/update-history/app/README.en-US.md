@@ -6,6 +6,20 @@ This file supplies the app’s English timeline and contains only changes that a
 
 Use `## VERSION (YYYY-MM-DD)` for release groups, newest release first (one group per version), for example `## alpha 1.1 (2026-10-31)`. Use `### Change title` for cards, followed by plain-text paragraphs. Blank lines separate paragraphs; other Markdown formatting is not rendered. Sort change titles alphabetically in English within each version, and mirror that order in README.zh-TW.md. Keep versions, release dates, and changes consistent across languages. Unsupported app languages use English. Dates appear only in version release headings, not in individual change titles. The installed version entry must match version.properties. A single upcoming version may appear first with `Unreleased` instead of a release date. Release files are archived separately from later local development builds.
 
+## 1.2.9 (2026-12-23)
+
+### More settings in backups
+
+App settings backups now also include the LINE calls settings, Sticker images, the sort order of conversations and of messages, and the screenshot settings. If a backup would turn on Sticker images, which uses the network, the import confirmation explains it first. Older backups can still be imported and leave these settings unchanged, but earlier versions of the app cannot read new backups.
+
+### Reset shows hidden conversations again
+
+Reset per-chat controls now also unhides hidden conversations, as the confirmation explains. Previously, they stayed hidden but lost their saved names, so they could appear as Saved conversation.
+
+### Same sticker in several conversations
+
+When several conversations receive the same new sticker while its image is still downloading, the notifications of all of them now show the image. Previously, only the first one did, and the others kept showing text.
+
 ## 1.2.8 (2026-12-20)
 
 ### App lock

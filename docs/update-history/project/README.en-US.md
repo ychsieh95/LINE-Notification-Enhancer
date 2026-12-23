@@ -4,6 +4,20 @@
 
 This file records repository, tooling, documentation-maintenance, test-infrastructure, and coding-agent changes that do not belong in the update history bundled with the app. Use the same version groups and English-title ordering rules as the app history, keep this file aligned with README.zh-TW.md, and do not bundle either project-history file into the APK.
 
+## 1.2.9 (2026-12-23)
+
+### 1.2.9 production release
+
+Prepared the 1.2.9 production release with version code 30 and the 2026-12-23 release date, which backs up more settings, shows hidden conversations again on reset, and updates every conversation that waits for the same sticker image. Updated the bilingual release documentation and the README current release, and archived the signed Play upload bundle, R8 mapping, lint results, and verification records in releases/version-30 (1.2.9). All earlier release archives and the 1.2.4 screenshots are unchanged.
+
+### Backup, reset, and sticker download tests
+
+The local tests now cover backup format v20, importing v19 files, and conversations that wait for the same sticker download. The device test checks that the call, sticker image, sort, and screenshot settings are exported and imported, and that Reset per-chat controls unhides conversations.
+
+### Corrected backup documentation and code comments
+
+Both READMEs now give the current backup format and the settings that backups include and leave out, and PRIVACY.md explains how importing a backup can turn on Sticker images. The comment about how captured messages are stored and the manifest comment about the call pop-up’s Ignore button are corrected.
+
 ## 1.2.8 (2026-12-20)
 
 ### 1.2.8 production release

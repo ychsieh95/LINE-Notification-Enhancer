@@ -31,6 +31,14 @@ final class BackupStorage {
         data.longPress = RowGestures.longPressOrDefault(prefs.getString(RowGestures.LONG_PRESS_KEY, null));
         data.shortButtons = prefs.getBoolean(RowGestures.SHORT_BUTTONS_KEY, false);
         data.deleteUndo = prefs.getBoolean(RowGestures.DELETE_UNDO_KEY, RowGestures.DELETE_UNDO_DEFAULT);
+        data.callPopups = CallAlerts.enabled(context); data.callFullScreen = CallAlerts.fullScreenChosen(context);
+        data.callButtonOrder = CallAlerts.buttonOrder(context);
+        data.stickerImages = StickerImages.enabled(context);
+        int sort = prefs.getInt(MainActivity.SORT_KEY, 0);
+        data.conversationSort = sort < 0 || sort > ConversationBackup.MAX_CONVERSATION_SORT ? 0 : sort;
+        data.oldestMessageFirst = prefs.getInt(MainActivity.MESSAGE_SORT_KEY, 1) != 0;
+        data.allowScreenshots = prefs.getBoolean(ScreenshotSettings.KEY, true);
+        data.screenshotHint = prefs.getBoolean(ScreenshotSettings.HINT_KEY, true);
         for (MessageBuffer.Chat chat : AppState.conversations(context, System.currentTimeMillis())) {
             ConversationBackup.Entry entry = new ConversationBackup.Entry(chat);
             entry.configured = true;
@@ -69,6 +77,13 @@ final class BackupStorage {
         if (appSettings && data.hasRowGestures) edit.putString(RowGestures.SWIPE_RIGHT_KEY, data.swipeRight)
             .putString(RowGestures.SWIPE_LEFT_KEY, data.swipeLeft).putString(RowGestures.LONG_PRESS_KEY, data.longPress)
             .putBoolean(RowGestures.SHORT_BUTTONS_KEY, data.shortButtons).putBoolean(RowGestures.DELETE_UNDO_KEY, data.deleteUndo);
+        if (appSettings && data.hasCallStickerSortScreenshot) edit.putBoolean(CallAlerts.PREF, data.callPopups)
+            .putString(CallAlerts.LOCK_SCREEN_PREF, data.callFullScreen ? CallAlerts.LOCK_FULL_SCREEN : CallAlerts.LOCK_NOTIFICATION)
+            .putString(CallAlerts.BUTTON_ORDER_PREF, data.callButtonOrder)
+            .putBoolean(StickerImages.KEY, data.stickerImages)
+            .putInt(MainActivity.SORT_KEY, data.conversationSort)
+            .putInt(MainActivity.MESSAGE_SORT_KEY, data.oldestMessageFirst ? 1 : 0)
+            .putBoolean(ScreenshotSettings.KEY, data.allowScreenshots).putBoolean(ScreenshotSettings.HINT_KEY, data.screenshotHint);
         if (appSettings && data.color != null) edit.putString("color", data.color);
         if (appSettings && data.theme != null) edit.putString("theme", data.theme);
         if (appSettings && data.notificationLayout != null)
@@ -87,6 +102,8 @@ final class BackupStorage {
             }
         }
         edit.apply();
+        // Turning Sticker images off deletes the cached images, as the switch does.
+        if (appSettings && data.hasCallStickerSortScreenshot && !data.stickerImages) StickerImages.clear(context);
         long previewRetention = appSettings && data.hasAutoClear
             ? data.previewAutoClearMs : RetentionSettings.previewValue(context);
         ConversationBackup.mergeMessages(data, AppState.buffer(context), now, previewRetention);

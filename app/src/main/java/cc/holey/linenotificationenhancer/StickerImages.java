@@ -14,8 +14,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -29,7 +28,7 @@ final class StickerImages {
     private static final String DIRECTORY = "stickers";
     private static final int MAX_BYTES = 1024 * 1024, MAX_SIDE = 1024, MAX_FILES = 200, TIMEOUT_MS = 10_000;
     private static final ExecutorService DOWNLOADS = Executors.newSingleThreadExecutor();
-    private static final Set<String> PENDING = new HashSet<>();
+    private static final PendingDownloads PENDING = new PendingDownloads();
     private StickerImages() { }
 
     static boolean enabled(Context context) { return AppState.prefs(context).getBoolean(KEY, false); }
@@ -81,19 +80,22 @@ final class StickerImages {
 
     /**
      * Downloads the sticker in the background unless it is cached, already downloading, or the setting
-     * is off. {@code done} runs on the download thread only after a new image is saved.
+     * is off. {@code done} runs on the download thread only after a new image is saved, also when another
+     * {@code owner}, such as a conversation, already started the same download.
      */
-    static void fetch(Context context, String url, Runnable done) {
+    static void fetch(Context context, String url, Object owner, Runnable done) {
         Context app = context.getApplicationContext();
         if (!enabled(app) || StickerUrls.valid(url) == null || cached(app, url) != null) return;
-        synchronized (PENDING) { if (!PENDING.add(url)) return; }
+        if (!PENDING.add(url, owner, done)) return;
         DOWNLOADS.execute(() -> {
+            boolean saved = false;
             try {
-                if (enabled(app) && save(app, url, download(url)) && enabled(app)) done.run();
+                saved = enabled(app) && save(app, url, download(url));
             } catch (IOException | RuntimeException ignored) {
                 // The text fallback stays visible; a later message with this sticker tries again.
             } finally {
-                synchronized (PENDING) { PENDING.remove(url); }
+                List<Runnable> waiting = PENDING.finish(url);
+                if (saved && enabled(app)) waiting.forEach(Runnable::run);
             }
         });
     }

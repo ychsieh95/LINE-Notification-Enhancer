@@ -656,11 +656,11 @@ public final class NotificationPresentationTest extends Instrumentation {
             MessageBuffer.Chat chat, Icon icon, PendingIntent open) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         android.content.SharedPreferences prefs = AppState.prefs(context);
-        prefs.edit().putInt("mode:" + ID, AppState.MODE_NO_POPUP).commit();
+        prefs.edit().putInt("mode:" + ID, AppState.MODE_NO_POPUP).putBoolean("hidden:" + ID, true).commit();
         try {
             manager.notify(ID, 1, service.conversationNotification(chat, icon, open));
             MainActivity.resetChatControls(context, service, java.util.Arrays.asList(
-                "enabled:" + ID, "mode:" + ID, "mute:" + ID, "title:" + ID, "group:" + ID));
+                "enabled:" + ID, "mode:" + ID, "mute:" + ID, "hidden:" + ID, "title:" + ID, "group:" + ID));
             Notification updated = null;
             for (android.service.notification.StatusBarNotification posted : manager.getActiveNotifications())
                 if (ID.equals(posted.getTag()) && posted.getId() == 1) updated = posted.getNotification();
@@ -668,9 +668,10 @@ public final class NotificationPresentationTest extends Instrumentation {
             check(LineNotificationService.POPUP_CHANNEL.equals(updated.getChannelId()),
                 "Reset controls did not refresh the visible notification channel");
             check(!prefs.contains("mode:" + ID), "Reset controls retained the saved notification mode");
+            check(!AppState.hidden(context, ID) && !AppState.configured(context, ID), "Reset controls left the conversation hidden");
         } finally {
             manager.cancel(ID, 1);
-            prefs.edit().remove("enabled:" + ID).remove("mode:" + ID).remove("mute:" + ID)
+            prefs.edit().remove("enabled:" + ID).remove("mode:" + ID).remove("mute:" + ID).remove("hidden:" + ID)
                 .remove("title:" + ID).remove("group:" + ID).commit();
         }
     }

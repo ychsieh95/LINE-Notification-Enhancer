@@ -5,7 +5,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Bounded, process-only message storage. File backups require explicit export. */
+/**
+ * Bounded in-memory message storage. {@link PreviewStorage} also saves it on the device unless Message preview
+ * storage is Memory only. File backups require explicit export.
+ */
 public final class MessageBuffer {
     /** MAX_MESSAGES is the largest numeric message limit; UNLIMITED_MESSAGES disables count trimming. */
     public static final int MAX_CHATS = 50, MAX_MESSAGES = 500;

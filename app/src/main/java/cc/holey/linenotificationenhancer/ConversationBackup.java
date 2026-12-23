@@ -11,7 +11,9 @@ final class ConversationBackup {
     /** Per-conversation import ceiling; MAX_BYTES bounds the total, so unlimited histories stay importable. */
     static final int MAX_MESSAGES_PER_CONVERSATION = 100_000;
     static final int APP_SETTINGS = 1, CONVERSATION_SETTINGS = 2, MESSAGES = 4, ALL = 7;
-    private static final int MAGIC = 0x4c4e4542, VERSION = 19;
+    private static final int MAGIC = 0x4c4e4542, VERSION = 20;
+    /** The highest sort order of Conversations: latest, oldest, name ascending, and name descending. */
+    static final int MAX_CONVERSATION_SORT = 3;
     static final class Data {
         int sections = ALL;
         String language = "system";
@@ -41,6 +43,14 @@ final class ConversationBackup {
         String longPress = RowGestures.LONG_PRESS_DEFAULT;
         boolean shortButtons, deleteUndo = RowGestures.DELETE_UNDO_DEFAULT;
         boolean hasRowGestures = true;
+        boolean callPopups, callFullScreen = true;
+        String callButtonOrder = CallRules.DEFAULT_ORDER;
+        boolean stickerImages;
+        int conversationSort;
+        boolean oldestMessageFirst = true;
+        boolean allowScreenshots = true, screenshotHint = true;
+        /** Whether the backup has the call, sticker image, sort, and screenshot settings above. */
+        boolean hasCallStickerSortScreenshot = true;
         boolean process = true, replace, configureAction = true, openLineAction = true;
         final List<Entry> entries = new ArrayList<>();
     }
@@ -101,6 +111,10 @@ final class ConversationBackup {
             out.writeByte(entry.premute);
         }
         for (Entry entry : data.entries) out.writeBoolean(entry.hidden);
+        out.writeBoolean(data.callPopups); out.writeBoolean(data.callFullScreen); writeText(out, data.callButtonOrder, 8);
+        out.writeBoolean(data.stickerImages);
+        out.writeInt(data.conversationSort); out.writeBoolean(data.oldestMessageFirst);
+        out.writeBoolean(data.allowScreenshots); out.writeBoolean(data.screenshotHint);
         out.flush();
         if (bytes.size() > MAX_BYTES) throw new IOException("Backup too large");
         byte[] result = bytes.toByteArray();
@@ -209,6 +223,16 @@ final class ConversationBackup {
         }
         checkRowGestures(data);
         if (version >= 19) for (Entry entry : data.entries) entry.hidden = readBoolean(in);
+        data.hasCallStickerSortScreenshot = version >= 20;
+        if (data.hasCallStickerSortScreenshot) {
+            data.callPopups = readBoolean(in); data.callFullScreen = readBoolean(in); data.callButtonOrder = readText(in, 8);
+            if (!CallRules.validOrder(data.callButtonOrder).equals(data.callButtonOrder)) throw new IOException("Invalid call button order");
+            data.stickerImages = readBoolean(in);
+            data.conversationSort = in.readInt();
+            if (data.conversationSort < 0 || data.conversationSort > MAX_CONVERSATION_SORT) throw new IOException("Invalid conversation sort order");
+            data.oldestMessageFirst = readBoolean(in);
+            data.allowScreenshots = readBoolean(in); data.screenshotHint = readBoolean(in);
+        }
         if (in.read() != -1) throw new IOException("Unexpected backup content");
         return data;
     }
@@ -256,6 +280,11 @@ final class ConversationBackup {
             selected.longPress = source.longPress; selected.hasRowGestures = source.hasRowGestures;
             selected.shortButtons = source.shortButtons; selected.deleteUndo = source.deleteUndo;
             selected.hasAutoClear = source.hasAutoClear;
+            selected.callPopups = source.callPopups; selected.callFullScreen = source.callFullScreen;
+            selected.callButtonOrder = source.callButtonOrder; selected.stickerImages = source.stickerImages;
+            selected.conversationSort = source.conversationSort; selected.oldestMessageFirst = source.oldestMessageFirst;
+            selected.allowScreenshots = source.allowScreenshots; selected.screenshotHint = source.screenshotHint;
+            selected.hasCallStickerSortScreenshot = source.hasCallStickerSortScreenshot;
         }
         if ((selected.sections & (CONVERSATION_SETTINGS | MESSAGES)) != 0) for (Entry original : source.entries) {
             MessageBuffer.Chat chat = original.chat;

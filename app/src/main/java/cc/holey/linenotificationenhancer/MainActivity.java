@@ -1823,7 +1823,7 @@ public final class MainActivity extends NavigationActivity {
         if (message.sticker == null) return null;
         android.graphics.Bitmap image = StickerImages.bitmap(StickerImages.shown(this, message), dp(132));
         if (image == null) {
-            StickerImages.fetch(this, message.sticker, () -> handler.post(() -> { if (!isDestroyed()) refresh(); }));
+            StickerImages.fetch(this, message.sticker, this, () -> handler.post(() -> { if (!isDestroyed()) refresh(); }));
             return null;
         }
         LinearLayout column = Ui.vertical(this);
@@ -2041,7 +2041,7 @@ public final class MainActivity extends NavigationActivity {
             if (key.startsWith("enabled:") || key.startsWith("mute:") || key.startsWith("mode:"))
                 affected.add(key.substring(key.indexOf(':') + 1));
             if (key.startsWith("enabled:") || key.startsWith("mute:") || key.startsWith("mode:") || key.startsWith("pinned:")
-                    || key.startsWith("premute:") || key.startsWith("title:") || key.startsWith("group:")) edit.remove(key);
+                    || key.startsWith("hidden:") || key.startsWith("premute:") || key.startsWith("title:") || key.startsWith("group:")) edit.remove(key);
         }
         edit.apply();
         if (service != null) for (String id : affected) service.applyChatSettings(id);

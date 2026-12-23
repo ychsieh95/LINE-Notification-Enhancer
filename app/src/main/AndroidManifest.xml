@@ -131,10 +131,10 @@
             android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
         </service>
-        <!-- Ignore button on the incoming-call pop-up; only this app's own pending intent can reach it. -->
         <!-- Periodically reconnects the notification listener if the phone stopped it and did not restart it. -->
         <service android:name=".ListenerWatchdog" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Ignore button on the incoming-call pop-up; only this app's own pending intent can reach it. -->
         <receiver android:name=".CallAlerts$IgnoreReceiver" android:exported="false" />
         <activity android:name=".CallScreenActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true"
             android:launchMode="singleTop" android:excludeFromRecents="true" android:taskAffinity="cc.holey.linenotificationenhancer.call" />
