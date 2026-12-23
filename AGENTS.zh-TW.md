@@ -31,7 +31,7 @@
 - 變更任一記錄檔組或受測試的 Java 邏輯後，請執行 `bash tools/test.sh`。它會檢查雙語記錄的結構、分離、字母排序與發行中繼資料，以及核心儲存與備份測試。
 - 變更 Android 原始碼或資源時，若本機 SDK 可用，也請執行 `bash tools/build-debug.sh`。儲存庫沒有 Gradle Wrapper；支援的 Gradle 工作流程與環境設定請參閱 `README.md`。
 - 每次變更後，請在虛擬裝置上重新建置並重新安裝示範應用程式，然後以虛構訊息驗證受影響的畫面。使用 `bash tools/rebuild-and-reinstall.sh --mode demo -s EMULATOR_SERIAL` 及僅限偵錯版的螢幕截圖／示範情境；驗證資料必須保持虛構且僅存於本機。若裝置或工具限制導致無法完成，請回報。
-- 每次變更後，若變更影響 HoleyCC 網站上通知強化 for LINE 頁面所描述的內容，請在同層儲存庫 `../HoleyCC` 中更新這些頁面。這些頁面包括 `Pages/Tools/NotificationEnhancerForLINE/` 中的頁面（介紹、自訂、更新紀錄、隱私權及聯絡）、`Pages/Projects.cshtml` 中的專案卡片，以及 `wwwroot/images/applications/line-notification-enhancer/` 與 `files/applications/line-notification-enhancer/` 中的資源。英文與繁體中文頁面應與應用程式目前的功能、設定、標籤及隱私權行為保持一致，尚未發行的功能應標示其加入的版本。發行後，請將應用程式記錄檔組複製為 `files/applications/line-notification-enhancer/update-history.en-us.md` 與 `update-history.zh-tw.md`。請遵循 HoleyCC 儲存庫本身的指示，在其更新記錄中記錄網站變更，並在該儲存庫執行 `dotnet build`。若變更不影響網站，請在回報中說明。
+- 每次變更後，若變更影響 HoleyCC 網站上通知強化 for LINE 頁面所描述的內容，請在同層儲存庫 `../HoleyCC` 中更新這些頁面。這些頁面包括 `Pages/Tools/NotificationEnhancerForLINE/` 中的頁面（介紹、自訂、更新紀錄、隱私權及聯絡）、`Pages/Projects.cshtml` 中的專案卡片，以及 `wwwroot/images/applications/line-notification-enhancer/` 與 `files/applications/line-notification-enhancer/` 中的資源。英文與繁體中文頁面應與應用程式目前的功能、設定、標籤及隱私權行為保持一致，尚未發行的功能應標示其加入的版本。發行後，請在使用者確認發布後執行 `bash tools/sync-history.sh`，將應用程式記錄檔組複製為 `files/applications/line-notification-enhancer/update-history.en-us.md` 與 `update-history.zh-tw.md`，並將兩個檔案上傳至 holey.cc；加上 `-n` 則只檢查與比較。請遵循 HoleyCC 儲存庫本身的指示，在其更新記錄中記錄網站變更，並在該儲存庫執行 `dotnet build`。若變更不影響網站，請在回報中說明。
 - 完成前，請確認每項變更都已記錄在適當的雙語記錄檔組。回報變更內容、通過的檢查，以及無法執行的檢查。
 
 ## Git 提交

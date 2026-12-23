@@ -120,6 +120,10 @@ Changes to the installed app are recorded in the [English app history](docs/upda
 
 Contributor rules, privacy details, and the security policy are in [CONTRIBUTING.md](docs/CONTRIBUTING.md), [PRIVACY.md](docs/PRIVACY.md), and [SECURITY.md](docs/SECURITY.md).
 
+### Website update history
+
+The [update history page](https://holey.cc/Tools/NotificationEnhancerForLINE/History) on holey.cc reads copies of both app history files. After a release, copy `.env.example` to `.env` and fill it in if you have not done so, then run `bash tools/sync-history.sh` to copy the files to the local HoleyCC project and the server. It shows what it will do and asks first; add `-n` to only check and compare. It needs SSH access to the server.
+
 ## Install the app
 
 To use the app, install it from [Google Play](https://play.google.com/store/apps/details?id=cc.holey.linenotificationenhancer). You can also download a signed APK from [GitHub Releases](https://github.com/ychsieh95/LINE-Notification-Enhancer/releases). The numbered steps below install a build from this source instead.

@@ -4,6 +4,12 @@
 
 This file records repository, tooling, documentation-maintenance, test-infrastructure, and coding-agent changes that do not belong in the update history bundled with the app. Use the same version groups and English-title ordering rules as the app history, keep this file aligned with README.zh-TW.md, and do not bundle either project-history file into the APK.
 
+## 1.2.10 (Unreleased)
+
+### Website update history sync script
+
+Adds `tools/sync-history.sh`, which copies both app history files to the HoleyCC project and the holey.cc server, verifies them, and checks that the live update history page shows the newest released version. The server and folders come from an ignored `.env` file, described by `.env.example`, and both READMEs explain how to use it. The agent instructions in both languages now use the script after a release instead of copying the files by hand.
+
 ## 1.2.9 (2026-12-23)
 
 ### 1.2.9 production release

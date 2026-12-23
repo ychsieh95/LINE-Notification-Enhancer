@@ -120,6 +120,10 @@ Play 商店版本為 **1.2.9**，版本代碼 **30**，日期為 **2026-12-23**�
 
 貢獻規則、隱私說明與安全性政策請見 [CONTRIBUTING.md](docs/CONTRIBUTING.md)、[PRIVACY.md](docs/PRIVACY.md) 與 [SECURITY.md](docs/SECURITY.md)。
 
+### 網站更新紀錄
+
+holey.cc 的[更新紀錄頁面](https://holey.cc/Tools/NotificationEnhancerForLINE/History/zh-tw)會讀取兩份應用程式記錄檔的副本。發行後，若尚未設定，請先將 `.env.example` 複製為 `.env` 並填入設定，再執行 `bash tools/sync-history.sh`，將檔案複製到本機的 HoleyCC 專案與伺服器。指令稿會先列出要執行的動作並詢問；加上 `-n` 則只檢查與比較。需要可透過 SSH 存取伺服器。
+
 ## 安裝應用程式
 
 若要使用本應用程式，請從 [Google Play](https://play.google.com/store/apps/details?id=cc.holey.linenotificationenhancer) 安裝。你也可以從 [GitHub Releases](https://github.com/ychsieh95/LINE-Notification-Enhancer/releases) 下載已簽署的 APK。以下編號步驟則是安裝由本原始碼建置的版本。

@@ -22,6 +22,7 @@ local.properties
 .signing/
 .env
 .env.*
+!.env.example
 key.properties
 signing.properties
 
