@@ -44,7 +44,7 @@ final class ScreenshotSettings {
     }
 
     static void stopDetection(Activity activity, Object callback) {
-        if (callback != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) Detection.unregister(activity, callback);
+        if (callback != null) Detection.unregister(activity, callback);
     }
 
     static AlertDialog showHint(Activity activity, boolean settingsPage) {
@@ -87,15 +87,16 @@ final class ScreenshotSettings {
         activity.startActivity(new Intent(activity, StorageActivity.class).putExtra(EXTRA_FOCUS, true));
     }
 
-    @android.annotation.TargetApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     private static final class Detection {
         static Object register(Activity activity, Runnable action) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return null;
             Activity.ScreenCaptureCallback callback = action::run;
             activity.registerScreenCaptureCallback(activity.getMainExecutor(), callback);
             return callback;
         }
 
         static void unregister(Activity activity, Object callback) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return;
             activity.unregisterScreenCaptureCallback((Activity.ScreenCaptureCallback) callback);
         }
     }

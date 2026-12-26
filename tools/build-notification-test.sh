@@ -31,7 +31,7 @@ XML
 "$BT/aapt2" link -o build/intermediates/notification-test/resources.apk -I "$ANDROID_JAR" \
     --manifest build/intermediates/notification-test/AndroidManifest.xml
 "${JAVA_BIN}javac" --release 17 -classpath "$ANDROID_JAR:build/intermediates/app/classes" \
-    -d build/intermediates/notification-test/classes tests/NotificationPresentationTest.java tests/LanguageSettingsTest.java tests/NavigationPresentationTest.java tests/ThemePresentationTest.java tests/AppIconFlowTest.java tests/NotificationIconTest.java tests/CallAlertTest.java
+    -d build/intermediates/notification-test/classes tests/NotificationPresentationTest.java tests/LanguageSettingsTest.java tests/NavigationPresentationTest.java tests/ThemePresentationTest.java tests/AppIconFlowTest.java tests/NotificationIconTest.java tests/CallAlertTest.java tests/SystemDialogs.java
 "${JAVA_BIN}jar" --create --file build/intermediates/notification-test/classes.jar -C build/intermediates/notification-test/classes .
 "$BT/d8" --lib "$ANDROID_JAR" --classpath build/intermediates/app/classes.jar --min-api 26 \
     --output build/intermediates/notification-test/dex build/intermediates/notification-test/classes.jar

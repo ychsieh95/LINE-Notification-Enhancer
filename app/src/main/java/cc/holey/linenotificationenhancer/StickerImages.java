@@ -11,8 +11,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -40,8 +38,11 @@ final class StickerImages {
     }
 
     static void clear(Context context) {
-        File[] files = directory(context).listFiles();
-        if (files != null) for (File file : files) file.delete();
+        synchronized (PENDING) {
+            PENDING.clear();
+            File[] files = directory(context).listFiles();
+            if (files != null) for (File file : files) file.delete();
+        }
     }
 
     /** The cached image for a sticker address, or null when it has not been downloaded. */
@@ -86,15 +87,16 @@ final class StickerImages {
     static void fetch(Context context, String url, Object owner, Runnable done) {
         Context app = context.getApplicationContext();
         if (!enabled(app) || StickerUrls.valid(url) == null || cached(app, url) != null) return;
-        if (!PENDING.add(url, owner, done)) return;
+        PendingDownloads.Request request = PENDING.add(url, owner, done);
+        if (request == null) return;
         DOWNLOADS.execute(() -> {
             boolean saved = false;
             try {
-                saved = enabled(app) && save(app, url, download(url));
+                saved = PENDING.current(request) && enabled(app) && save(app, request, download(url));
             } catch (IOException | RuntimeException ignored) {
                 // The text fallback stays visible; a later message with this sticker tries again.
             } finally {
-                List<Runnable> waiting = PENDING.finish(url);
+                List<Runnable> waiting = PENDING.finish(request);
                 if (saved && enabled(app)) waiting.forEach(Runnable::run);
             }
         });
@@ -126,7 +128,8 @@ final class StickerImages {
     }
 
     /** Decodes the downloaded bytes and stores a re-encoded PNG, so only a valid image is ever cached. */
-    private static boolean save(Context context, String url, byte[] bytes) throws IOException {
+    private static boolean save(Context context, PendingDownloads.Request request, byte[] bytes) throws IOException {
+        if (!PENDING.current(request)) return false;
         BitmapFactory.Options bounds = new BitmapFactory.Options(); bounds.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0
@@ -136,14 +139,24 @@ final class StickerImages {
         Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
         if (bitmap == null) return false;
         File directory = directory(context);
-        if (!directory.isDirectory() && !directory.mkdirs()) return false;
-        File target = new File(directory, name(url)), temporary = new File(directory, target.getName() + ".tmp");
-        try (FileOutputStream output = new FileOutputStream(temporary)) {
-            if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) throw new IOException("Encode failed");
+        File target = new File(directory, name(request.url)), temporary = new File(directory, target.getName() + ".tmp");
+        try {
+            // Serialize file creation and publication with clear(), keeping compression off the lock.
+            FileOutputStream stream;
+            synchronized (PENDING) {
+                if (!PENDING.current(request) || !directory.isDirectory() && !directory.mkdirs()) return false;
+                stream = new FileOutputStream(temporary);
+            }
+            try (FileOutputStream output = stream) {
+                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) throw new IOException("Encode failed");
+            }
+            synchronized (PENDING) {
+                if (!PENDING.current(request) || !temporary.renameTo(target)) return false;
+            }
         } finally {
+            temporary.delete();
             bitmap.recycle();
         }
-        if (!temporary.renameTo(target)) { temporary.delete(); return false; }
         trim(directory);
         return true;
     }
@@ -160,13 +173,6 @@ final class StickerImages {
 
     /** A stable file name that does not reveal the address. */
     static String name(String url) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(url.getBytes(StandardCharsets.UTF_8));
-            StringBuilder name = new StringBuilder(digest.length * 2 + 4);
-            for (byte b : digest) name.append(Character.forDigit(b >> 4 & 15, 16)).append(Character.forDigit(b & 15, 16));
-            return name.append(".png").toString();
-        } catch (java.security.NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException(impossible);
-        }
+        return AppState.hash(url) + ".png";
     }
 }

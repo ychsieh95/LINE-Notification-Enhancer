@@ -90,6 +90,7 @@ final class ListSketches {
     }
 
     /** The conversation list in Compact (shorter rows, more of them) or Detailed (taller rows with a chip). */
+    @android.annotation.SuppressLint("ViewConstructor") // Created in code with the conversation layout choice.
     static final class ViewType extends Phone {
         private final boolean detailed;
         ViewType(Context c, boolean detailed) { super(c); this.detailed = detailed; }
@@ -117,6 +118,7 @@ final class ListSketches {
      * The quick mode menu opening over the lowest card: the card floats above the menu, the list scrolls it
      * up, or the card stays under the menu while the menu names it. Loops while the sketch is on screen.
      */
+    @android.annotation.SuppressLint("ViewConstructor") // Created in code with the motion setting.
     static final class Motion extends Phone {
         private final String motion;
         private final int scrim;

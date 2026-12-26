@@ -76,15 +76,18 @@ final class AppIconSettings {
         }
         return 0;
     }
-    private static void applyNotificationIcon(Context context, int selected) {
+    private static void applyNotificationIcon(Context context, int selected, boolean refresh) {
         AppState.prefs(context).edit().putInt("applied_app_icon", selected).apply();
-        NotificationIcons.refresh(context);
+        if (refresh) NotificationIcons.refresh(context);
     }
     static int appliedIcon(Context context) { return applied(context) / COLORS.length + 1; }
     static String appliedColor(Context context) { return COLORS[applied(context) % COLORS.length]; }
     /** Changes only launcher entries whose effective enabled state differs. The UI stays open. */
-    static boolean apply(Context context) {
+    static boolean apply(Context context) { return apply(context, true); }
+    static boolean apply(Context context, boolean refreshNotifications) {
         int selected = (icon(context) - 1) * COLORS.length + colorIndex(color(context));
+        // Resolve legacy installations before changing the launcher aliases they use to identify the old icon.
+        boolean refresh = refreshNotifications && applied(context) != selected;
         PackageManager manager = context.getPackageManager();
         java.util.ArrayList<ComponentName> enable = new java.util.ArrayList<>();
         java.util.ArrayList<ComponentName> disable = new java.util.ArrayList<>();
@@ -97,7 +100,7 @@ final class AppIconSettings {
             else if (i != selected && enabled) disable.add(alias);
         }
         if (enable.isEmpty() && disable.isEmpty()) {
-            applyNotificationIcon(context, selected);
+            applyNotificationIcon(context, selected, refresh);
             return false;
         }
         if (android.os.Build.VERSION.SDK_INT >= 33) {
@@ -114,7 +117,7 @@ final class AppIconSettings {
             for (ComponentName alias : disable) manager.setComponentEnabledSetting(alias,
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
         }
-        applyNotificationIcon(context, selected);
+        applyNotificationIcon(context, selected, refresh);
         return true;
     }
     private static ComponentName component(Context context, int index) {

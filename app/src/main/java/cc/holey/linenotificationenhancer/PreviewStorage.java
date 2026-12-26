@@ -4,7 +4,8 @@ import android.content.Context;
 import android.util.AtomicFile;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
-import java.io.FileInputStream;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -17,13 +18,15 @@ final class PreviewStorage {
     /** Version 2 adds each message's sticker image address; version 1 files still load. */
     private static final int MAGIC = 0x4c4e5056, VERSION = 2;
     private static boolean loaded;
+    /** The buffer revision the file holds, or -1 before the first save. */
+    private static long savedRevision = -1;
 
     static synchronized void load(Context context, MessageBuffer buffer, long now, long retention) {
         if (loaded) return;
         loaded = true;
         if (!local(context)) return;
         AtomicFile file = file(context);
-        try (DataInputStream input = new DataInputStream(file.openRead())) {
+        try (DataInputStream input = new DataInputStream(new BufferedInputStream(file.openRead()))) {
             if (input.readInt() != MAGIC) throw new IOException("Unsupported preview file");
             int version = input.readInt();
             if (version != 1 && version != VERSION) throw new IOException("Unsupported preview file");
@@ -51,14 +54,22 @@ final class PreviewStorage {
         save(context, buffer, now, retention);
     }
 
+    /** Removes expired previews and saves the rest, unless the file already holds the same content. */
     static synchronized void save(Context context, MessageBuffer buffer, long now, long retention) {
         if (!local(context)) return;
-        List<MessageBuffer.Chat> chats = buffer.snapshot(now, retention);
+        List<MessageBuffer.Chat> chats;
+        long revision;
         AtomicFile file = file(context);
+        synchronized (buffer) {
+            buffer.prune(now, retention);
+            revision = buffer.revision();
+            if (revision == savedRevision && file.getBaseFile().exists()) return;
+            chats = buffer.snapshot(now, retention);
+        }
         FileOutputStream stream = null;
         try {
             stream = file.startWrite();
-            DataOutputStream output = new DataOutputStream(stream);
+            DataOutputStream output = new DataOutputStream(new BufferedOutputStream(stream));
             output.writeInt(MAGIC); output.writeInt(VERSION); output.writeInt(chats.size());
             for (MessageBuffer.Chat chat : chats) {
                 writeText(output, chat.id, 128); writeText(output, chat.title, 16384); output.writeBoolean(chat.group);
@@ -69,7 +80,7 @@ final class PreviewStorage {
                     writeText(output, message.sticker == null ? "" : message.sticker, StickerUrls.MAX_LENGTH);
                 }
             }
-            output.flush(); file.finishWrite(stream);
+            output.flush(); file.finishWrite(stream); savedRevision = revision;
         } catch (IOException failure) {
             if (stream != null) file.failWrite(stream);
         }

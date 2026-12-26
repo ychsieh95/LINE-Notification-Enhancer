@@ -9,7 +9,6 @@
     <string name="notification_new_messages">New messages</string>
     <string name="message_truncated_hint">Full message in LINE</string>
 
-    <string name="settings">Settings</string>
     <string name="appearance">Appearance</string>
     <string name="app_icon">App icon</string>
     <string name="app_icon_intro">Choose an icon layout and color. Your choice is applied right away.</string>
@@ -593,15 +592,24 @@
     <string name="app_lock_draw_pattern">Draw your pattern</string>
     <string name="app_lock_confirm_first">Confirm it’s you before changing app lock</string>
     <string name="app_lock_new_pin">Choose a PIN</string>
-    <string name="app_lock_new_pin_hint">Use %1$d digits</string>
+    <plurals name="app_lock_new_pin_hint">
+        <item quantity="one">Use %1$d digit</item>
+        <item quantity="other">Use %1$d digits</item>
+    </plurals>
     <string name="app_lock_new_pattern">Draw a new pattern</string>
-    <string name="app_lock_new_pattern_hint">Connect at least %1$d dots, then lift your finger</string>
+    <plurals name="app_lock_new_pattern_hint">
+        <item quantity="one">Connect at least %1$d dot, then lift your finger</item>
+        <item quantity="other">Connect at least %1$d dots, then lift your finger</item>
+    </plurals>
     <string name="app_lock_repeat_pin">Enter the PIN again</string>
     <string name="app_lock_repeat_pattern">Draw the pattern again</string>
     <string name="app_lock_repeat_hint">This makes sure you can unlock the app</string>
     <string name="app_lock_pins_differ">The PINs did not match. Choose a PIN again.</string>
     <string name="app_lock_patterns_differ">The patterns did not match. Draw a new pattern again.</string>
-    <string name="app_lock_pattern_short">Connect at least %1$d dots</string>
+    <plurals name="app_lock_pattern_short">
+        <item quantity="one">Connect at least %1$d dot</item>
+        <item quantity="other">Connect at least %1$d dots</item>
+    </plurals>
     <string name="app_lock_wrong_pin">Wrong PIN</string>
     <string name="app_lock_wrong_pattern">Wrong pattern</string>
     <string name="app_lock_wait">Too many wrong attempts. Try again in %1$s.</string>

@@ -25,7 +25,11 @@ final class AppState {
     static void savePreviews(Context c) {
         PreviewStorage.save(c.getApplicationContext(), BUFFER, System.currentTimeMillis(), RetentionSettings.previewValue(c));
     }
-    static void clearPreviews(Context c) { BUFFER.clear(); PreviewStorage.delete(c.getApplicationContext()); }
+    static void clearPreviews(Context c) {
+        BUFFER.clear();
+        PreviewStorage.delete(c.getApplicationContext());
+        StickerImages.clear(c);
+    }
     static Context localized(Context context) {
         String demoLocale = ScreenshotDemo.locale();
         String tag = demoLocale != null ? demoLocale : prefs(context).getString("language", "system");
@@ -231,7 +235,8 @@ final class AppState {
     static String hash(String value) {
         try {
             byte[] bytes = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
-            StringBuilder b = new StringBuilder(); for (byte v : bytes) b.append(String.format(java.util.Locale.ROOT, "%02x", v));
+            StringBuilder b = new StringBuilder(bytes.length * 2);
+            for (byte v : bytes) b.append(Character.forDigit(v >> 4 & 15, 16)).append(Character.forDigit(v & 15, 16));
             return b.toString();
         } catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }

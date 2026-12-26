@@ -27,6 +27,8 @@ final class ReorderableList {
         for (int i = 0; i < rows.size(); i++) {
             int index = i;
             View handle = handles.get(i);
+            // Ui.icon defaults to decorative. These handles provide the non-drag actions below.
+            handle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             handle.setFocusable(true);
             handle.setContentDescription(context.getString(R.string.reorder_button, names.get(i)));
             handle.setOnTouchListener(new Drag(context, rows, index, moved));
@@ -67,6 +69,8 @@ final class ReorderableList {
                 if (!rows.contains(parent.getChildAt(i))) parent.getChildAt(i).setAlpha(alpha);
         }
 
+        // A tap has no action. The handle exposes Move up and Move down instead of a click.
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
         @Override public boolean onTouch(View handle, MotionEvent event) {
             View row = rows.get(index);
             switch (event.getActionMasked()) {

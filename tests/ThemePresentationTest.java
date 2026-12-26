@@ -109,7 +109,7 @@ public final class ThemePresentationTest extends Instrumentation {
             View way = activity instanceof MainActivity ? activity.findViewById(R.id.open_control_center)
                 : activity.findViewById(R.id.information_back);
             check(way != null && way.isShown(), "Theme change lost the page's navigation");
-            AlertDialog dialog = new AlertDialog.Builder(activity).setTitle(R.string.settings).setMessage(R.string.settings_intro)
+            AlertDialog dialog = new AlertDialog.Builder(activity).setTitle(R.string.home_notifications).setMessage(R.string.settings_intro)
                 .setPositiveButton(R.string.got_it, null).show();
             check((dialog.getContext().getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == mode,
                 "Native dialog ignored selected theme");

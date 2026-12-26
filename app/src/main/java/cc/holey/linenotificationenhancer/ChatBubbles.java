@@ -85,6 +85,7 @@ final class ChatBubbles {
      * Lays out an optional sender name, the message text, and the time. The time sits at the end of the
      * last text line when there is room, and otherwise on its own line, always at the bubble's end.
      */
+    @android.annotation.SuppressLint("ViewConstructor") // Created in code with the sender, message, timestamp and width.
     static final class Content extends ViewGroup {
         private final TextView sender, body, time;
         /** An optional row under the message, such as the hint for a message LINE cut short. */

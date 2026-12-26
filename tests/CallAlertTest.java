@@ -40,6 +40,7 @@ public final class CallAlertTest extends Instrumentation {
                 "Call channel must be silent by default, because LINE plays its own ringtone");
 
             prefs.edit().putString(CallAlerts.LOCK_SCREEN_PREF, CallAlerts.LOCK_NOTIFICATION).remove(CallAlerts.BUTTON_ORDER_PREF).commit();
+            check(CallAlerts.fullScreenSettings(context) == null, "Notification-only calls requested full-screen access");
             Notification built = CallAlerts.build(context, key, ringing.getNotification());
             check((built.flags & Notification.FLAG_INSISTENT) != 0, "A sound added by the user must repeat");
             check((built.flags & Notification.FLAG_ONGOING_EVENT) != 0, "Pop-up must stay until handled");
@@ -72,6 +73,11 @@ public final class CallAlertTest extends Instrumentation {
             check(built.fullScreenIntent == null, "Notification must not open the call screen");
             prefs.edit().remove(CallAlerts.LOCK_SCREEN_PREF).commit();
             check(CallAlerts.fullScreenChosen(context), "The default lock screen choice must be full screen");
+            Intent settings = CallAlerts.fullScreenSettings(context);
+            if (android.os.Build.VERSION.SDK_INT >= 34 && !manager.canUseFullScreenIntent()) {
+                check(settings != null && android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT.equals(settings.getAction())
+                    && ("package:" + context.getPackageName()).equals(settings.getDataString()), "Wrong full-screen permission link");
+            } else check(settings == null, "Full-screen permission link is unnecessary");
             Notification full = CallAlerts.build(context, key, ringing.getNotification());
             check(full.fullScreenIntent != null && full.fullScreenIntent.isActivity(),
                 "Full screen must open the call screen on the lock screen");

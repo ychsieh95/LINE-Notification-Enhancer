@@ -10,9 +10,11 @@ import android.view.MotionEvent;
 import android.view.View;
 
 /** Nine dots to connect with one finger; lifting it hands over the pattern. */
+@android.annotation.SuppressLint("ViewConstructor") // Created in code with a pattern completion callback.
 final class PatternView extends View {
     private final java.util.function.Consumer<String> drawn;
     private final Paint dots = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path path = new Path();
     private final int idle, active, wrong;
     private String pattern = "";
     private float x, y;
@@ -84,7 +86,7 @@ final class PatternView extends View {
     @Override protected void onDraw(Canvas canvas) {
         int tint = error ? wrong : active;
         if (!pattern.isEmpty()) {
-            Path path = new Path();
+            path.rewind();
             for (int i = 0; i < pattern.length(); i++) {
                 int dot = pattern.charAt(i) - '0';
                 if (i == 0) path.moveTo(center(dot % 3), center(dot / 3)); else path.lineTo(center(dot % 3), center(dot / 3));

@@ -4,7 +4,35 @@
 
 This file records repository, tooling, documentation-maintenance, test-infrastructure, and coding-agent changes that do not belong in the update history bundled with the app. Use the same version groups and English-title ordering rules as the app history, keep this file aligned with README.zh-TW.md, and do not bundle either project-history file into the APK.
 
-## 1.2.10 (Unreleased)
+## 1.2.10 (2026-12-26)
+
+### 1.2.10 production release
+
+Prepared the 1.2.10 production release with version code 31 and the 2026-12-26 release date, which replaces LINE notifications faster, stores previews more reliably, and keeps settings missing from older backups. Updated the bilingual release documentation and the README current release, and archived the signed Play upload bundle, R8 mapping, lint results, and verification records in releases/version-31 (1.2.10). All earlier release archives and the 1.2.4 screenshots are unchanged.
+
+### Android lint and compatibility checks
+
+Use version checks at calls to newer Android APIs, distinct call icon names and quantity resources for the PIN and pattern instructions. The theme test uses the notification page title so the unused Settings title could be removed. Device tests now check screen reader traversal, available reorder actions and the full-screen permission link. Local lint annotations document views built in Java, physical swipe directions, drag-only handles, background lock writes, the Android 8.0 call-screen fallback, inlined line-breaking constants, optional manufacturer version lookup and the user-initiated battery exemption request.
+
+### Code cleanup and corrected comments
+
+Removed three unused row helpers from `InformationActivity`. The manifest comment for the `INTERNET` permission now also mentions Report or suggest, and the header of `tools/log-block.sh` describes this repository instead of files from another project.
+
+### More reliable device tests
+
+The icon and navigation device tests no longer fail when an Android error dialog, such as "System UI isn't responding" on a virtual device that has just started, takes the focus from the app: they close the dialog and continue, and still fail if the app itself hides its page. The navigation test also waits for the conversation list to be laid out and for scrolling to settle, and the notification test waits for Android to show a posted notification before checking it. The English README now says that the icon test takes about four minutes.
+
+### Notification replacement measurements and tests
+
+The demo build supports opt-in timing with `adb shell setprop log.tag.ReplacementTiming DEBUG`. The `ReplacementTiming` log reports microseconds per stage from listener entry through the cancellation request, without message content or identifiers. Device tests cover shortcut reuse, renames, avatar changes, system removal, and pending avatar writes during deletion or a switch to memory-only storage.
+
+### Preview and import regression tests
+
+Added checks for large histories, equal timestamps, out-of-order arrivals, immediate trimming of saved messages, unchanged avatars, sticker cache cleanup, and downloads that finish after clearing. Backup tests cover older field availability and explicit off values. Device tests check that combined settings refreshes preserve notification timestamps and stay quiet.
+
+### Preview saving tests
+
+The local tests now check that `MessageBuffer` reports a change exactly when its content changes. The notification device test checks that unchanged previews are not written again, that the periodic cleanup removes expired text from the preview file, and that a missing file is written again.
 
 ### Website update history sync script
 

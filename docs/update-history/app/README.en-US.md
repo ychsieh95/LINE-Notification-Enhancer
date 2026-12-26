@@ -6,6 +6,46 @@ This file supplies the app’s English timeline and contains only changes that a
 
 Use `## VERSION (YYYY-MM-DD)` for release groups, newest release first (one group per version), for example `## alpha 1.1 (2026-10-31)`. Use `### Change title` for cards, followed by plain-text paragraphs. Blank lines separate paragraphs; other Markdown formatting is not rendered. Sort change titles alphabetically in English within each version, and mirror that order in README.zh-TW.md. Keep versions, release dates, and changes consistent across languages. Unsupported app languages use English. Dates appear only in version release headings, not in individual change titles. The installed version entry must match version.properties. A single upcoming version may appear first with `Unreleased` instead of a release date. Release files are archived separately from later local development builds.
 
+## 1.2.10 (2026-12-26)
+
+### Accessible notification controls
+
+Screen reader users can now find the Move up and Move down actions on notification button handles. Opening the quick notification mode menu no longer moves screen reader focus back to the first choice after the animation.
+
+### Clearing sticker images
+
+Clearing all previews now removes cached stickers even when the notification service is unavailable. Downloads started before you clear previews or turn off Sticker images can no longer put those images back in the cache.
+
+### Expired previews leave device storage sooner
+
+When auto-clear is on for message previews, expired text is now also removed from the saved previews on the device during the periodic cleanup. Previously, it could stay there until the next message arrived or you opened the app.
+
+### Faster message loading and search
+
+Long conversations load and import faster, especially with the message limit set to Unlimited. Searching conversations makes fewer copies of previews and skips repeated scans of saved avatars. Swipe previews and the pattern unlock screen use less temporary memory when drawing.
+
+### Faster notification replacement
+
+The app reuses unchanged Android conversation shortcuts and saves avatars in the background. It also loads saved previews when the notification listener is idle. This reduces the time LINE’s original notification may appear before the enhanced notification replaces it. Android can still show the original briefly.
+
+### Fewer writes to device storage
+
+The app now saves message previews only when they have changed. Previously, it saved all of them again each time the conversation list refreshed, including for every letter typed in search.
+
+The app also skips saving a conversation picture again when it has not changed.
+
+### Lower message limits take effect on disk
+
+Lowering the message limit now removes older previews from local storage immediately. Raising the limit again and restarting the app could previously bring them back.
+
+### Older backups preserve more settings
+
+Importing an older backup now keeps your notification buttons, app icon, pinned and hidden conversations, and notification modes remembered before muting when the backup lacks those settings.
+
+### Quieter settings import
+
+When you import app and conversation settings together, the app now applies the icon, layout, and conversation controls in one quiet update to each visible notification.
+
 ## 1.2.9 (2026-12-23)
 
 ### More settings in backups

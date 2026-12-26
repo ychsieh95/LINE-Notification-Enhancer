@@ -16,6 +16,13 @@ final class ConversationBackup {
     static final int MAX_CONVERSATION_SORT = 3;
     static final class Data {
         int sections = ALL;
+        // Retain field availability across section selection, including conversation-only imports.
+        int sourceVersion = VERSION;
+        boolean hasActionSwitches() { return sourceVersion >= 7; }
+        boolean hasAppIcon() { return sourceVersion >= 8; }
+        boolean hasPins() { return sourceVersion >= 17; }
+        boolean hasPremute() { return sourceVersion >= 18; }
+        boolean hasHidden() { return sourceVersion >= 19; }
         String language = "system";
         String theme = "system";
         String color = "green";
@@ -128,6 +135,7 @@ final class ConversationBackup {
         int version = in.readInt();
         if ((version < 1 || version > VERSION)) throw new IOException("Unsupported backup");
         Data data = new Data();
+        data.sourceVersion = version;
         data.sections = version == 1 ? ALL : in.readInt();
         if (data.sections < 1 || (data.sections & ~ALL) != 0) throw new IOException("Invalid backup sections");
         data.language = readText(in, 32);
@@ -169,11 +177,11 @@ final class ConversationBackup {
                 && !data.customLayoutStyle.equals("inbox")
                 && !data.customLayoutStyle.equals("remote_views"))
             throw new IOException("Invalid custom layout style");
-        data.configureAction = version >= 7 ? readBoolean(in) : true;
-        data.openLineAction = version >= 7 ? readBoolean(in) : true;
-        int storedIcon = version >= 8 ? in.readInt() : 4;
+        data.configureAction = !data.hasActionSwitches() || readBoolean(in);
+        data.openLineAction = !data.hasActionSwitches() || readBoolean(in);
+        int storedIcon = data.hasAppIcon() ? in.readInt() : 4;
         data.appIcon = version >= 9 ? storedIcon : migrateOldIcon(storedIcon);
-        data.appIconColor = version >= 8 ? readText(in, 32) : "green";
+        data.appIconColor = data.hasAppIcon() ? readText(in, 32) : "green";
         if (data.appIcon < 1 || data.appIcon > 11) throw new IOException("Invalid app icon");
         if (!data.appIconColor.equals("green") && !data.appIconColor.equals("blue")
                 && !data.appIconColor.equals("yellow") && !data.appIconColor.equals("orange")
@@ -210,7 +218,7 @@ final class ConversationBackup {
         data.hasActionOrder = version >= 16;
         if (data.hasActionOrder) data.actionOrder = readText(in, 64);
         if (!NotificationActions.valid(data.actionOrder)) throw new IOException("Invalid notification button order");
-        if (version >= 17) for (Entry entry : data.entries) entry.pinned = readBoolean(in);
+        if (data.hasPins()) for (Entry entry : data.entries) entry.pinned = readBoolean(in);
         data.hasRowGestures = version >= 18;
         if (data.hasRowGestures) {
             data.swipeRight = readText(in, 32); data.swipeLeft = readText(in, 32); data.longPress = readText(in, 32);
@@ -222,7 +230,7 @@ final class ConversationBackup {
             }
         }
         checkRowGestures(data);
-        if (version >= 19) for (Entry entry : data.entries) entry.hidden = readBoolean(in);
+        if (data.hasHidden()) for (Entry entry : data.entries) entry.hidden = readBoolean(in);
         data.hasCallStickerSortScreenshot = version >= 20;
         if (data.hasCallStickerSortScreenshot) {
             data.callPopups = readBoolean(in); data.callFullScreen = readBoolean(in); data.callButtonOrder = readText(in, 8);
@@ -253,6 +261,7 @@ final class ConversationBackup {
     /** Copy only selected sections; never retain unselected private message text. */
     static Data select(Data source, int requested) {
         Data selected = new Data(); selected.sections = source.sections & requested & ALL;
+        selected.sourceVersion = source.sourceVersion;
         if ((selected.sections & APP_SETTINGS) != 0) {
             selected.language = source.language; selected.theme = source.theme; selected.color = source.color;
             selected.notificationLayout = source.notificationLayout;

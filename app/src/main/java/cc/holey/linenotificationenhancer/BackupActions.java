@@ -165,8 +165,6 @@ final class BackupActions implements BackupOperationObserver {
                         + "\n\n" + activity.getString(R.string.sticker_images_details) : ""), null,
                 R.string.cancel, R.string.import_backup, false, () -> {
                     operation.consume(); BackupStorage.merge(activity, imported);
-                    // An imported icon choice takes effect right away, like a choice on the App icon page.
-                    if ((imported.sections & ConversationBackup.APP_SETTINGS) != 0) AppIconSettings.apply(activity);
                     Toast.makeText(activity, R.string.import_backup_done, Toast.LENGTH_LONG).show(); activity.recreate();
                 }, operation::consume);
         }

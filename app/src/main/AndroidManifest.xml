@@ -1,8 +1,9 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- Used only to download sticker images from LINE's sticker server when Sticker images is turned on. -->
+    <!-- Used only to download sticker images from LINE's sticker server when Sticker images is turned on, and to send messages written in Report or suggest to HoleyCC. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Used only for the full-screen call screen for incoming LINE calls on the lock screen, the default when call pop-ups are on. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
@@ -136,7 +137,8 @@
             android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- Ignore button on the incoming-call pop-up; only this app's own pending intent can reach it. -->
         <receiver android:name=".CallAlerts$IgnoreReceiver" android:exported="false" />
-        <activity android:name=".CallScreenActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true"
+        <!-- Android 8.0 uses the equivalent window flags in CallScreenActivity.onCreate. -->
+        <activity tools:targetApi="27" android:name=".CallScreenActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true"
             android:launchMode="singleTop" android:excludeFromRecents="true" android:taskAffinity="cc.holey.linenotificationenhancer.call" />
         <provider android:name=".StickerProvider" android:authorities="${applicationId}.stickers"
             android:exported="false" android:grantUriPermissions="true" />

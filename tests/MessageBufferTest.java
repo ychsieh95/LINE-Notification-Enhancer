@@ -52,6 +52,63 @@ public final class MessageBufferTest {
         b.remove("chat59");
         assert b.snapshot(NOW+300, RETENTION).size() == 49 : "Deleting a missing conversation is harmless";
         b.clear(); assert b.snapshot(NOW+300, RETENTION).isEmpty();
-        System.out.println("PASS: deduplication, distinct senders, repeated messages, expiry, snapshots, ordering, caps, configurable message limit, scoped deletion, clear");
+        checkRevision();
+        checkInsertion();
+        System.out.println("PASS: deduplication, distinct senders, repeated messages, expiry, snapshots, ordering, caps, configurable message limit, scoped deletion, clear, change tracking");
+    }
+    private static void checkInsertion() {
+        MessageBuffer b = new MessageBuffer();
+        b.setMessageLimit(0);
+        for (int i = 0; i < 40000; i++) b.add("room", "Test", false, msg("body", NOW + 2 * i), NOW, 0);
+        assert b.add("room", "Test", false, msg("between", NOW + 1), NOW, 0);
+        assert b.add("room", "Test", false, msg("tie", NOW + 2), NOW, 0);
+        assert !b.add("room", "Test", false, msg("body", NOW + 2), NOW, 0);
+        MessageBuffer.Chat chat = b.snapshot(NOW, 0).get(0);
+        assert chat.messages.size() == 40002;
+        assert chat.messages.get(1).text.equals("between") && chat.messages.get(2).text.equals("body")
+            && chat.messages.get(3).text.equals("tie") : "Equal timestamps must keep arrival order";
+        assert b.snapshot(NOW + RETENTION + 1, RETENTION).get(0).messages.size() == 40000;
+        assert b.setMessageLimit(2);
+        long before = b.revision();
+        assert b.add("room", "Test", false, msg("late", NOW), NOW, 0) : "Still eligible for notification";
+        assert b.revision() == before : "A late message outside the limit did not change stored previews";
+        assert b.snapshot(NOW, 0).get(0).messages.get(0).time == NOW + 79996;
+        b.add("other", "Other", false, msg("older", NOW - 1), NOW, 0);
+        assert b.liveIds(NOW, RETENTION).size() == 2;
+        assert b.liveIds(NOW + RETENTION - 1, RETENTION).equals(java.util.Collections.singleton("room"));
+        assert b.liveIds(NOW + RETENTION + 79998, RETENTION).isEmpty();
+        b.add("other", "Other", false, msg("restored", NOW), NOW, 0);
+        assert b.liveIds(NOW + RETENTION, RETENTION).isEmpty() : "Earlier arrivals reset the expiry check";
+    }
+    /** The revision changes with the stored content and only then, so saving can be skipped without losing a change. */
+    private static void checkRevision() {
+        MessageBuffer b = new MessageBuffer();
+        long before = b.revision();
+        b.add("room", "Project", true, msg("one", NOW), NOW, RETENTION);
+        assert b.revision() != before : "New message";
+        before = b.revision();
+        b.snapshot(NOW, RETENTION); b.setMessageLimit(100); b.remove("missing");
+        assert !b.add("room", "Project", true, msg("one", NOW), NOW, RETENTION);
+        assert b.revision() == before : "Reading, repeated messages, and missing conversations change nothing";
+        b.add("room", "Renamed", true, msg("one", NOW), NOW, RETENTION);
+        assert b.revision() != before : "New title with a repeated message";
+        before = b.revision();
+        b.add("room", "Renamed", false, msg("one", NOW), NOW, RETENTION);
+        assert b.revision() != before : "New conversation type with a repeated message";
+        b.add("room", "Renamed", false, msg("two", NOW+10), NOW+10, RETENTION);
+        before = b.revision();
+        b.setMessageLimit(1);
+        assert b.revision() != before : "Lower message limit";
+        before = b.revision();
+        b.snapshot(NOW+10+RETENTION, RETENTION);
+        assert b.revision() != before : "Expired messages";
+        b.add("room", "Project", true, msg("three", NOW), NOW, RETENTION);
+        before = b.revision();
+        b.remove("room");
+        assert b.revision() != before : "Removed conversation";
+        b.add("room", "Project", true, msg("four", NOW), NOW, RETENTION);
+        before = b.revision();
+        b.clear();
+        assert b.revision() != before : "Clear";
     }
 }

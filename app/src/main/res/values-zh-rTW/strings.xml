@@ -9,7 +9,6 @@
     <string name="notification_new_messages">新訊息</string>
     <string name="message_truncated_hint">完整訊息請見 LINE</string>
 
-    <string name="settings">設定</string>
     <string name="appearance">外觀</string>
     <string name="app_icon">應用程式圖示</string>
     <string name="app_icon_intro">選擇圖示版面與顏色，選取後會立即套用。</string>
@@ -584,15 +583,21 @@
     <string name="app_lock_draw_pattern">繪製圖形碼</string>
     <string name="app_lock_confirm_first">變更應用程式鎖定前，請先確認是你本人</string>
     <string name="app_lock_new_pin">設定 PIN 碼</string>
-    <string name="app_lock_new_pin_hint">輸入 %1$d 位數字</string>
+    <plurals name="app_lock_new_pin_hint">
+        <item quantity="other">輸入 %1$d 位數字</item>
+    </plurals>
     <string name="app_lock_new_pattern">繪製新的圖形碼</string>
-    <string name="app_lock_new_pattern_hint">連接至少 %1$d 個點，然後放開手指</string>
+    <plurals name="app_lock_new_pattern_hint">
+        <item quantity="other">連接至少 %1$d 個點，然後放開手指</item>
+    </plurals>
     <string name="app_lock_repeat_pin">再次輸入 PIN 碼</string>
     <string name="app_lock_repeat_pattern">再次繪製圖形碼</string>
     <string name="app_lock_repeat_hint">確保你能解鎖應用程式</string>
     <string name="app_lock_pins_differ">兩次輸入的 PIN 碼不同，請重新設定。</string>
     <string name="app_lock_patterns_differ">兩次繪製的圖形碼不同，請重新設定。</string>
-    <string name="app_lock_pattern_short">請至少連接 %1$d 個點</string>
+    <plurals name="app_lock_pattern_short">
+        <item quantity="other">請至少連接 %1$d 個點</item>
+    </plurals>
     <string name="app_lock_wrong_pin">PIN 碼錯誤</string>
     <string name="app_lock_wrong_pattern">圖形碼錯誤</string>
     <string name="app_lock_wait">錯誤次數過多，請於 %1$s 後再試一次。</string>

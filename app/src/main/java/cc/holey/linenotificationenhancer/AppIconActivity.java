@@ -85,6 +85,8 @@ public final class AppIconActivity extends InformationActivity {
         content.addView(image, Ui.size(this, size, size));
         TextView name = Ui.text(this, label, Ui.Type.CAPTION, INK);
         name.setGravity(Gravity.CENTER); name.setMaxLines(2); name.setPadding(0, dp(8), 0, 0);
+        // The SDK requires LineBreaker's inlined int, identical to Layout's value since API 23.
+        //noinspection InlinedApi
         name.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE);
         content.addView(name, Ui.fill());
         Ui.SelectableTile tile = new Ui.SelectableTile(this, content, 18);

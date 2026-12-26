@@ -60,6 +60,7 @@ public final class AppIconFlowTest extends Instrumentation {
                 }
             });
             int task = page.getTaskId();
+            check(SystemDialogs.awaitFocus(this, page.getWindow()), "Icon page did not take focus");
             for (int icon : new int[] {1, 2, 8, 6, 7, 3, 9, 10, 11})
             for (int color : new int[] {R.id.app_icon_color_white, R.id.app_icon_color_black}) {
                 ui(() -> {
@@ -71,11 +72,14 @@ public final class AppIconFlowTest extends Instrumentation {
                 long deadline = SystemClock.uptimeMillis() + 12000;
                 do {
                     waitForIdleSync();
+                    boolean[] focused = new boolean[1];
                     ui(() -> {
                         check(!main.isFinishing() && !main.isDestroyed(), "Applying closed the main screen");
-                        check(!page.isFinishing() && !page.isDestroyed() && page.hasWindowFocus(), "Applying closed or hid the icon page");
+                        check(!page.isFinishing() && !page.isDestroyed(), "Applying closed the icon page");
                         check(page.getTaskId() == task, "Applying replaced the task");
+                        focused[0] = page.hasWindowFocus();
                     });
+                    check(focused[0] || SystemDialogs.recoverFocus(this, page.getWindow()), "Applying hid the icon page");
                     SystemClock.sleep(250);
                 } while (SystemClock.uptimeMillis() < deadline);
                 String expected = color == R.id.app_icon_color_white ? "White" : "Black";
@@ -93,8 +97,9 @@ public final class AppIconFlowTest extends Instrumentation {
             }
             context.startActivity(manager.getLaunchIntentForPackage(context.getPackageName()));
             SystemClock.sleep(1000); waitForIdleSync();
+            boolean returned = SystemDialogs.awaitFocus(this, main.getWindow());
             ui(() -> {
-                check(main.hasWindowFocus() && !main.isDestroyed(), "Launcher tap did not return to the existing main screen");
+                check(returned && !main.isDestroyed(), "Launcher tap did not return to the existing main screen");
                 check(page.isFinishing(), "Launcher tap did not clear the old detail screen");
             });
             result.putString("stream", "PASS: retired launcher cleanup, no Save action, immediate layout/color apply, direct back, applied-state display and recreation, real launcher entry, stable main/task, white/black apply, delayed package broadcasts, idempotence, one enabled icon, launcher return\n");

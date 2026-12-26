@@ -119,6 +119,13 @@ public final class ConversationBackupTest {
         assert ConversationBackup.decode(v7).appIcon == 1 && ConversationBackup.decode(v7).appIconColor.equals("green");
         byte[] v6 = Arrays.copyOf(v7, v7.length - 2); v6[7] = 6;
         assert ConversationBackup.decode(v6).configureAction && ConversationBackup.decode(v6).openLineAction;
+        ConversationBackup.Data early = ConversationBackup.select(ConversationBackup.decode(v6), ConversationBackup.ALL);
+        assert !early.hasActionSwitches() && !early.hasAppIcon() && !early.hasPins() && !early.hasPremute() && !early.hasHidden();
+        assert ConversationBackup.decode(v7).hasActionSwitches() && !ConversationBackup.decode(v7).hasAppIcon();
+        assert ConversationBackup.decode(v8).hasAppIcon();
+        assert !ConversationBackup.select(ConversationBackup.decode(v16), ConversationBackup.CONVERSATION_SETTINGS).hasPins();
+        assert old.hasPins() && !old.hasPremute() && !old.hasHidden();
+        assert unhidden.hasPremute() && !unhidden.hasHidden() && before.hasHidden();
         byte[] v5 = Arrays.copyOf(v6, v6.length - 9); v5[7] = 5;
         assert ConversationBackup.decode(v5).customLayoutStyle == null
             && ConversationBackup.decode(v5).notificationLayout.equals("aligned");

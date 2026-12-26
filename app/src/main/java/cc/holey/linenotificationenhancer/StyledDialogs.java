@@ -176,6 +176,8 @@ final class StyledDialogs {
         body.setId(android.R.id.message);
         body.setText(hangingIndents(message, body.getPaint()));
         body.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        // The SDK requires LineBreaker's inlined int, identical to Layout's value since API 23.
+        //noinspection InlinedApi
         body.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_HIGH_QUALITY);
         body.setPadding(0, Ui.dp(activity, 10), 0, Ui.dp(activity, 14));
         content.addView(body, new LinearLayout.LayoutParams(-1, -2));

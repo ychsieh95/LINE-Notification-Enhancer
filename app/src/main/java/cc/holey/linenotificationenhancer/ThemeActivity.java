@@ -110,6 +110,7 @@ public final class ThemeActivity extends InformationActivity {
     }
 
     /** A tiny phone showing the theme: light, dark, or split for following the system. */
+    @android.annotation.SuppressLint("ViewConstructor") // Created in code with the theme to preview.
     static final class Sketch extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF frame = new RectF(), bar = new RectF();

@@ -182,6 +182,7 @@ final class Ui {
     }
 
     /** A vertical column that stops growing past {@code maxWidth} and centers itself on wide screens. */
+    @android.annotation.SuppressLint("ViewConstructor") // Created in code with a maximum width.
     static final class Column extends LinearLayout {
         private final int maxWidth;
         Column(Context c, float maxWidth) {
@@ -382,6 +383,7 @@ final class Ui {
      * A row that can be checked, for single-choice lists. It reports itself to accessibility services as
      * a radio button and shows a check mark at the end when selected.
      */
+    @android.annotation.SuppressLint("ViewConstructor") // Created in code with the label, detail and icon.
     static class ChoiceRow extends LinearLayout implements Checkable {
         private boolean checked;
         private final ImageView mark;
@@ -429,6 +431,7 @@ final class Ui {
      * A framed, checkable tile around any content (a preview image, a swatch, an icon). Selected tiles get
      * an accent outline and a check badge; it reports itself as a radio button.
      */
+    @android.annotation.SuppressLint("ViewConstructor") // Created in code with the tile content and radius.
     static class SelectableTile extends FrameLayout implements Checkable {
         private boolean checked;
         private final ImageView badge;
@@ -481,6 +484,7 @@ final class Ui {
         return track;
     }
 
+    @android.annotation.SuppressLint("ViewConstructor") // Created in code with the segment label and icon.
     static final class Segment extends LinearLayout implements Checkable {
         private boolean checked;
         private final TextView label;
@@ -517,6 +521,7 @@ final class Ui {
     }
 
     /** A rounded filter chip with an optional count. */
+    @android.annotation.SuppressLint("ViewConstructor") // Created in code with the filter label.
     static final class Chip extends LinearLayout implements Checkable {
         private boolean checked;
         private final TextView label;
@@ -633,6 +638,7 @@ final class Ui {
     // ---------------------------------------------------------------- living status marks
 
     /** A status dot; while {@code live}, a soft ring keeps expanding from it, like a radio signal. */
+    @android.annotation.SuppressLint("ViewConstructor") // Created in code with the current tint and listener state.
     static final class Pulse extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private int tint;
@@ -673,6 +679,7 @@ final class Ui {
     }
 
     /** A progress ring with the completed count in the middle. */
+    @android.annotation.SuppressLint("ViewConstructor") // Created in code with the progress counts and tint.
     static final class Ring extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG), label = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final int done, total, tint, track;

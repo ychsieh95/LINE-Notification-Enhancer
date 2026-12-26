@@ -81,6 +81,7 @@ public final class NotificationPresentationTest extends Instrumentation {
                 checkResetControls(context, service, chat, icon, open);
                 checkSavedConversations(context, now);
                 checkAvatarStorage(context, icon);
+                checkQueuedPictures(context, icon);
                 checkGroupPictures(service, context, icon);
                 checkChatTypes();
                 check(TITLE.contentEquals(notification.extras.getCharSequence(Notification.EXTRA_TITLE)), "Contact title missing");
@@ -98,6 +99,9 @@ public final class NotificationPresentationTest extends Instrumentation {
                     .filter(s -> shortcutId.equals(s.getId())).findFirst().orElse(null);
                 check(shortcut != null, "Published shortcut missing");
                 check(TITLE.contentEquals(shortcut.getShortLabel()), "Shortcut title incorrect");
+                checkShortcutReuse(context, chat, icon);
+                // After the shortcut checks, since the periodic cleanup removes shortcuts of unlisted conversations.
+                checkPreviewSaving(context, service, now);
                 // Last, since pausing withdraws the app's notifications and shortcuts.
                 checkPauseKeepsPreviews(context, icon, now);
                 if (preview) {
@@ -127,7 +131,7 @@ public final class NotificationPresentationTest extends Instrumentation {
             });
             result.putString("stream", android.os.Build.VERSION.SDK_INT < 28
                 ? "PASS: Android 8 structured-message compatibility, source identity isolation, and restart retention\n"
-                : "PASS: native and aligned layouts, source identity isolation and migration, visible notification append, dismissal, duplicate suppression, metadata fallback, button order, avatars, group member pictures, LINE chat types, avatar storage, previews kept while paused, notification modes, cut-off messages without hints, saved empty conversations, scoped deletion\n");
+                : "PASS: native and aligned layouts, source identity isolation and migration, visible notification append, dismissal, duplicate suppression, metadata fallback, button order, shortcut reuse and invalidation, queued avatar writes, group member pictures, LINE chat types, avatar storage, preview saving and expiry, previews kept while paused, notification modes, cut-off messages without hints, saved empty conversations, scoped deletion\n");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable failure) {
             result.putString("stream", "FAIL: " + failure + "\n");
@@ -146,6 +150,7 @@ public final class NotificationPresentationTest extends Instrumentation {
                 new MessageBuffer.Message("Rin", "Still here after pausing", now), now, 0);
             AppState.savePreviews(context);
             AvatarStore.remember(context, id, icon);
+            awaitPictures();
             ControlCenterActivity.setProcessing(context, false);
             check(!prefs.getBoolean("master", true), "Processing did not turn off");
             MessageBuffer.Chat kept = AppState.conversations(context, now).stream().filter(c -> c.id.equals(id)).findFirst().orElse(null);
@@ -203,6 +208,7 @@ public final class NotificationPresentationTest extends Instrumentation {
             prefs.edit().putBoolean(PreviewStorage.KEY, true).commit();
             AvatarStore.remember(context, cole, member);
             AvatarStore.remember(context, AvatarStore.sender(other, "Cole"), member);
+            awaitPictures();
             check(AvatarStore.stored(context, cole) && AvatarStore.bitmap(context, cole) != null, "Member's picture was not kept");
             check(AvatarStore.bitmap(context, group) == null, "Member's picture became the group's picture");
             check(AvatarStore.bitmap(context, dana) == null, "Member without a picture got another member's");
@@ -272,7 +278,144 @@ public final class NotificationPresentationTest extends Instrumentation {
         return LineNotificationService.lineGroup(extras);
     }
 
+    /** The saved preview file is rewritten only when previews change, and the periodic cleanup removes expired text from it. */
+    private static void checkPreviewSaving(Context context, LineNotificationService service, long now) {
+        android.content.SharedPreferences prefs = AppState.prefs(context);
+        boolean originalLocal = PreviewStorage.local(context);
+        long originalRetention = RetentionSettings.previewValue(context);
+        int originalLimit = MessageLimitSettings.value(context);
+        List<MessageBuffer.Chat> original = AppState.buffer(context).snapshot(now, originalRetention);
+        java.io.File file = new java.io.File(context.getFilesDir(), "message-previews");
+        String id = ID + "-saving", expired = "Expired fictional preview", kept = "Recent fictional preview";
+        try {
+            prefs.edit().putBoolean(PreviewStorage.KEY, true).putLong(RetentionSettings.PREVIEW_KEY, AutoClear.NEVER)
+                .putInt(MessageLimitSettings.KEY, MessageBuffer.UNLIMITED_MESSAGES).commit();
+            AppState.buffer(context).add(id, "Saving check", false,
+                new MessageBuffer.Message("Rin", expired, now - 31 * AutoClear.DAY), now, AutoClear.NEVER);
+            AppState.buffer(context).add(id, "Saving check", false, new MessageBuffer.Message("Rin", kept, now), now, AutoClear.NEVER);
+            AppState.savePreviews(context);
+            check(contains(file, expired) && contains(file, kept), "New previews were not saved");
+            check(file.setLastModified(1_000_000_000_000L), "Could not mark the preview file");
+            long marked = file.lastModified();
+            AppState.conversations(context, now);
+            service.refreshAll();
+            check(file.lastModified() == marked, "Unchanged previews were written again");
+            prefs.edit().putLong(RetentionSettings.PREVIEW_KEY, 30 * AutoClear.DAY).commit();
+            service.refreshAll();
+            check(!contains(file, expired), "Periodic cleanup left expired text in the preview file");
+            check(contains(file, kept), "Periodic cleanup removed a recent preview from the file");
+            check(file.delete(), "Could not delete the preview file");
+            AppState.savePreviews(context);
+            check(contains(file, kept), "A missing preview file was not written again");
+            // Apply the global limit to the fixture alone, then restore the original snapshot below.
+            AppState.BUFFER.clear();
+            AppState.buffer(context).add(id, "Saving check", false, new MessageBuffer.Message("Rin", expired, now - 1), now, 0);
+            AppState.buffer(context).add(id, "Saving check", false, new MessageBuffer.Message("Rin", kept, now), now, 0);
+            AppState.savePreviews(context);
+            MessageLimitSettings.apply(context, 1);
+            check(!contains(file, expired) && contains(file, kept), "Lowering the limit left old text on disk");
+            MessageLimitSettings.apply(context, 100);
+            check(!contains(file, expired), "Raising the limit restored old text");
+            checkStickerCleanup(context);
+        } finally {
+            prefs.edit().putLong(RetentionSettings.PREVIEW_KEY, originalRetention)
+                .putInt(MessageLimitSettings.KEY, originalLimit).commit();
+            AppState.BUFFER.clear();
+            for (MessageBuffer.Chat chat : original) for (MessageBuffer.Message message : chat.messages)
+                AppState.buffer(context).add(chat.id, chat.title, chat.group, message, now, originalRetention);
+            AppState.deleteConversation(context, id);
+            prefs.edit().putBoolean(PreviewStorage.KEY, originalLocal).commit();
+            if (!originalLocal) PreviewStorage.delete(context);
+        }
+    }
+
+    private static void checkStickerCleanup(Context context) {
+        Context isolated = new android.content.ContextWrapper(context) {
+            @Override public java.io.File getCacheDir() { return new java.io.File(context.getCacheDir(), "cleanup-test"); }
+        };
+        java.io.File directory = StickerImages.directory(isolated);
+        java.io.File marker = new java.io.File(directory, "fictional.png");
+        try {
+            check(directory.isDirectory() || directory.mkdirs(), "Cannot create test cache");
+            java.nio.file.Files.write(marker.toPath(), new byte[] {1});
+            AppState.clearPreviews(isolated);
+            check(!marker.exists(), "Clearing previews without a listener left cached stickers");
+        } catch (java.io.IOException failure) { throw new AssertionError(failure); }
+        finally { marker.delete(); directory.delete(); isolated.getCacheDir().delete(); }
+    }
+
+    private static boolean contains(java.io.File file, String text) {
+        try {
+            return new String(java.nio.file.Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8).contains(text);
+        } catch (java.io.IOException failure) { throw new AssertionError("Could not read the preview file", failure); }
+    }
+
     /** Conversation pictures follow Preview storage: saved on device, reloaded after a restart, and removed with it. */
+    private static ShortcutInfo dynamicShortcut(Context context, String id) {
+        return context.getSystemService(ShortcutManager.class).getShortcuts(ShortcutManager.FLAG_MATCH_DYNAMIC)
+            .stream().filter(s -> id.equals(s.getId())).findFirst().orElseThrow(() -> new AssertionError("Missing shortcut"));
+    }
+
+    private static void checkShortcutReuse(Context context, MessageBuffer.Chat chat, Icon icon) {
+        String id = ConversationShortcuts.publish(context, chat, icon);
+        ShortcutInfo original = dynamicShortcut(context, id);
+        android.os.SystemClock.sleep(5);
+        check(id.equals(ConversationShortcuts.publish(context, chat, icon))
+                && dynamicShortcut(context, id).getLastChangedTimestamp() == original.getLastChangedTimestamp(),
+            "Unchanged shortcut was republished");
+        Bitmap changed = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        changed.eraseColor(Color.GREEN);
+        Icon replacement = Icon.createWithBitmap(changed);
+        ConversationShortcuts.publish(context, chat, replacement);
+        check(dynamicShortcut(context, id).getLastChangedTimestamp() > original.getLastChangedTimestamp(),
+            "Changed avatar did not refresh shortcut");
+        MessageBuffer.Chat renamed = new MessageBuffer.Chat(chat.id, "New test name", false);
+        ConversationShortcuts.publish(context, renamed, replacement);
+        check(renamed.title.contentEquals(dynamicShortcut(context, id).getShortLabel()), "Shortcut kept the old name");
+        context.getSystemService(ShortcutManager.class).removeDynamicShortcuts(java.util.Collections.singletonList(id));
+        ConversationShortcuts.publish(context, renamed, replacement);
+        check(renamed.title.contentEquals(dynamicShortcut(context, id).getShortLabel()), "Removed shortcut was not restored");
+        ConversationShortcuts.publish(context, chat, icon);
+    }
+
+    private static void awaitPictures() {
+        try {
+            AvatarStore.WRITER.submit(() -> {}).get(5, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Exception failure) { throw new AssertionError("Avatar writes stalled", failure); }
+    }
+
+    private static void checkQueuedPictures(Context context, Icon icon) {
+        android.content.SharedPreferences prefs = AppState.prefs(context);
+        boolean local = PreviewStorage.local(context);
+        String id = ID + "-queued";
+        try {
+            for (boolean remove : new boolean[]{true, false}) {
+                prefs.edit().putBoolean(PreviewStorage.KEY, true).commit();
+                java.util.concurrent.CountDownLatch gate = new java.util.concurrent.CountDownLatch(1);
+                AvatarStore.WRITER.execute(() -> {
+                    try { gate.await(5, java.util.concurrent.TimeUnit.SECONDS); }
+                    catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+                });
+                try {
+                    AvatarStore.remember(context, id, icon);
+                    check(AvatarStore.bitmap(context, id) != null && !AvatarStore.stored(context, id),
+                        "Notification waited for avatar storage");
+                    if (remove) AvatarStore.forget(context, id);
+                    else {
+                        prefs.edit().putBoolean(PreviewStorage.KEY, false).commit();
+                        AvatarStore.settingChanged(context);
+                    }
+                } finally { gate.countDown(); }
+                awaitPictures();
+                check(!AvatarStore.stored(context, id), "Queued avatar restored a removed file");
+            }
+        } finally {
+            AvatarStore.forget(context, id);
+            prefs.edit().putBoolean(PreviewStorage.KEY, local).commit();
+            AvatarStore.settingChanged(context);
+        }
+    }
+
     private static void checkAvatarStorage(Context context, Icon icon) {
         android.content.SharedPreferences prefs = AppState.prefs(context);
         boolean originalLocal = PreviewStorage.local(context);
@@ -281,7 +424,15 @@ public final class NotificationPresentationTest extends Instrumentation {
             prefs.edit().putBoolean(PreviewStorage.KEY, true).commit();
             AvatarStore.remember(context, kept, icon);
             AvatarStore.remember(context, dropped, icon);
+            awaitPictures();
             check(AvatarStore.stored(context, kept) && AvatarStore.stored(context, dropped), "On-device picture was not saved");
+            java.io.File picture = new java.io.File(new java.io.File(context.getFilesDir(), "conversation-pictures"),
+                AppState.hash(kept) + ".png");
+            check(picture.setLastModified(1_000_000_000_000L), "Could not mark the picture");
+            long marked = picture.lastModified();
+            AvatarStore.remember(context, kept, icon);
+            awaitPictures();
+            check(picture.lastModified() == marked, "The same avatar was written twice");
             AvatarStore.dropMemory();
             Bitmap reloaded = AvatarStore.bitmap(context, kept);
             check(reloaded != null, "Saved picture did not reload after restart");
@@ -299,6 +450,7 @@ public final class NotificationPresentationTest extends Instrumentation {
             prefs.edit().putBoolean(PreviewStorage.KEY, true).commit();
             AvatarStore.remember(context, kept, icon);
             AvatarStore.remember(context, dropped, icon);
+            awaitPictures();
             AvatarStore.retain(context, java.util.Collections.singleton(kept));
             check(AvatarStore.stored(context, kept) && !AvatarStore.stored(context, dropped), "Picture of an unlisted conversation was kept");
             check(AvatarStore.bitmap(context, dropped) == null, "Unlisted conversation's picture stayed in memory");
@@ -652,6 +804,17 @@ public final class NotificationPresentationTest extends Instrumentation {
         }
     }
 
+    /** Android posts notifications asynchronously, so wait for the test's notification to appear on the channel. */
+    private static Notification awaitChannel(NotificationManager manager, String channel) {
+        for (int attempt = 0; attempt < 100; attempt++) {
+            for (android.service.notification.StatusBarNotification posted : manager.getActiveNotifications())
+                if (ID.equals(posted.getTag()) && posted.getId() == 1 && channel.equals(posted.getNotification().getChannelId()))
+                    return posted.getNotification();
+            android.os.SystemClock.sleep(50);
+        }
+        return null;
+    }
+
     private static void checkResetControls(Context context, LineNotificationService service,
             MessageBuffer.Chat chat, Icon icon, PendingIntent open) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
@@ -659,15 +822,18 @@ public final class NotificationPresentationTest extends Instrumentation {
         prefs.edit().putInt("mode:" + ID, AppState.MODE_NO_POPUP).putBoolean("hidden:" + ID, true).commit();
         try {
             manager.notify(ID, 1, service.conversationNotification(chat, icon, open));
+            check(awaitChannel(manager, LineNotificationService.CHANNEL) != null, "Notification without pop-ups did not appear");
             MainActivity.resetChatControls(context, service, java.util.Arrays.asList(
                 "enabled:" + ID, "mode:" + ID, "mute:" + ID, "hidden:" + ID, "title:" + ID, "group:" + ID));
-            Notification updated = null;
-            for (android.service.notification.StatusBarNotification posted : manager.getActiveNotifications())
-                if (ID.equals(posted.getTag()) && posted.getId() == 1) updated = posted.getNotification();
-            check(updated != null, "Reset controls removed the visible notification");
-            check(LineNotificationService.POPUP_CHANNEL.equals(updated.getChannelId()),
+            check(awaitChannel(manager, LineNotificationService.POPUP_CHANNEL) != null,
                 "Reset controls did not refresh the visible notification channel");
             check(!prefs.contains("mode:" + ID), "Reset controls retained the saved notification mode");
+            prefs.edit().putInt("mode:" + ID, AppState.MODE_NO_POPUP).commit();
+            service.applySettings(true, java.util.Collections.singleton(ID));
+            Notification updated = awaitChannel(manager, LineNotificationService.CHANNEL);
+            check(updated != null && (updated.flags & Notification.FLAG_ONLY_ALERT_ONCE) != 0 && updated.when == chat.latest(),
+                "Combined import changed the message time or did not refresh the channel quietly");
+            prefs.edit().remove("mode:" + ID).commit();
             check(!AppState.hidden(context, ID) && !AppState.configured(context, ID), "Reset controls left the conversation hidden");
         } finally {
             manager.cancel(ID, 1);

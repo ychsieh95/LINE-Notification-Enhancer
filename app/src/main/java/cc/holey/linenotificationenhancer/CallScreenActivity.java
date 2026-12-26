@@ -155,7 +155,7 @@ public final class CallScreenActivity extends Activity {
         int fill, tint, icon;
         if (role == CallRules.ROLE_ANSWER || role == CallRules.ROLE_DECLINE) {
             fill = CallAlerts.roleColor(this, role); tint = getColor(R.color.on_call_button);
-            icon = role == CallRules.ROLE_ANSWER ? R.drawable.ic_call_answer : R.drawable.ic_call_decline;
+            icon = role == CallRules.ROLE_ANSWER ? R.drawable.ic_line_call_answer : R.drawable.ic_line_call_decline;
         } else {
             fill = color(R.color.neutral_surface); tint = color(R.color.ink);
             icon = role == CallRules.ROLE_IGNORE ? R.drawable.ic_close : R.drawable.ic_open_external;

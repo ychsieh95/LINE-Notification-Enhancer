@@ -14,7 +14,8 @@ final class MessageLimitSettings {
     /** Saves and applies a new limit to all stored conversations. */
     static void apply(Context context, int limit) {
         AppState.prefs(context).edit().putInt(KEY, MessageBuffer.validMessageLimit(limit)).apply();
-        if (AppState.buffer(context).setMessageLimit(value(context))) AppState.savePreviews(context);
+        AppState.buffer(context); // Applies the new limit, including to already loaded previews.
+        AppState.savePreviews(context);
         context.sendBroadcast(new android.content.Intent(context.getPackageName() + ".UPDATED").setPackage(context.getPackageName()));
     }
 }

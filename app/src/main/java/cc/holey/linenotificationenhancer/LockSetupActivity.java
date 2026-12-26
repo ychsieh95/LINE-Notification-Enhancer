@@ -48,8 +48,8 @@ public final class LockSetupActivity extends LockPageActivity {
     private void start() {
         first = null;
         prompt(pin() ? R.string.app_lock_new_pin : R.string.app_lock_new_pattern, pin()
-            ? getString(R.string.app_lock_new_pin_hint, AppLockRules.PIN_LENGTH)
-            : getString(R.string.app_lock_new_pattern_hint, AppLockRules.MIN_DOTS));
+            ? getResources().getQuantityString(R.plurals.app_lock_new_pin_hint, AppLockRules.PIN_LENGTH, AppLockRules.PIN_LENGTH)
+            : getResources().getQuantityString(R.plurals.app_lock_new_pattern_hint, AppLockRules.MIN_DOTS, AppLockRules.MIN_DOTS));
     }
 
     @Override protected void entered(String secret) {

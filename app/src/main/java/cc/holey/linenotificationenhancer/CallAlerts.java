@@ -55,12 +55,11 @@ final class CallAlerts {
             || c.getSystemService(NotificationManager.class).canUseFullScreenIntent();
     }
 
-    static boolean needsFullScreenPermission(Context c) {
-        return CallRules.needsFullScreenPermission(fullScreenChosen(c), android.os.Build.VERSION.SDK_INT, fullScreenPermitted(c));
-    }
-
-    /** The system page where the user allows this app's full-screen notifications (Android 14 and later). */
+    /** Only offer Android 14's full-screen settings page when permission is needed. */
     static Intent fullScreenSettings(Context c) {
+        if (android.os.Build.VERSION.SDK_INT < CallRules.FULL_SCREEN_PERMISSION_SDK
+                || !CallRules.needsFullScreenPermission(fullScreenChosen(c), android.os.Build.VERSION.SDK_INT, fullScreenPermitted(c)))
+            return null;
         return new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
             android.net.Uri.fromParts("package", c.getPackageName(), null));
     }

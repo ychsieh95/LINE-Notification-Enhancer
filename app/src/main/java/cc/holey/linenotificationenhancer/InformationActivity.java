@@ -8,7 +8,6 @@ import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.Switch;
 import android.widget.TextView;
 
 /**
@@ -279,19 +278,6 @@ public abstract class InformationActivity extends NavigationActivity {
     protected void linkSection(LinearLayout parent, int title, int label, String url) {
         LinearLayout group = group(parent, title);
         Rows.external(group, View.NO_ID, R.drawable.ic_open_external, getText(label), android.net.Uri.parse(url).getHost(), () -> openLink(url));
-    }
-
-    protected void externalRow(LinearLayout group, int id, int title, CharSequence detail, Runnable action) {
-        Rows.external(group, id, 0, getText(title), detail, action);
-    }
-
-    protected TextView valueRow(LinearLayout group, int id, int title, CharSequence value, Runnable action) {
-        return Rows.value(group, id, 0, getText(title), value, action);
-    }
-
-    protected Switch switchRow(LinearLayout group, int id, int title, int detail, boolean checked,
-            java.util.function.Consumer<Boolean> change) {
-        return Rows.toggle(group, id, 0, getText(title), detail == 0 ? null : getText(detail), checked, change);
     }
 
     protected void destructiveRow(LinearLayout group, int id, int icon, int title, int detail, Runnable action) {

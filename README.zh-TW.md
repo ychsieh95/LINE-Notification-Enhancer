@@ -106,7 +106,7 @@ R8 會產生 `app/build/outputs/mapping/release/mapping.txt`，AGP 也會將相�
 
 ### 目前版本
 
-Play 商店版本為 **1.2.9**，版本代碼 **30**，日期為 **2026-12-23**。兩種建置方式皆從 `version.properties` 取得這些值，應用程式更新記錄也使用相同版本與日期。
+Play 商店版本為 **1.2.10**，版本代碼 **31**，日期為 **2026-12-26**。兩種建置方式皆從 `version.properties` 取得這些值，應用程式更新記錄也使用相同版本與日期。
 
 請使用 Gradle release 套件上傳至 Play 商店，並以 `gradle :app:bundleRelease :app:lintRelease` 建置及檢查。上傳前須使用既有上傳金鑰簽署 AAB。獨立 SDK 指令稿會使用除錯金鑰簽署開發 APK，供本機驗證使用。請將已簽署 AAB 與相符的 R8 `mapping.txt` 一起封存，並將簽署憑證保留在版本控制之外。
 

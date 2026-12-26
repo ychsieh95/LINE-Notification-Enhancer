@@ -71,6 +71,8 @@ final class ModeMenu {
 
         LinearLayout sheet = Ui.vertical(activity);
         sheet.setId(R.id.mode_menu_sheet); sheet.setClickable(true);
+        // Let the screen reader choose focus, with the dismissal action after the menu.
+        scrim.setAccessibilityTraversalAfter(sheet.getId());
         GradientDrawable sheetShape = new GradientDrawable(); sheetShape.setColor(Ui.color(activity, R.color.surface));
         float corner = Ui.dp(activity, 28);
         sheetShape.setCornerRadii(new float[] {corner, corner, corner, corner, 0, 0, 0, 0});
@@ -100,7 +102,6 @@ final class ModeMenu {
 
         int[] labels = {R.string.mode_popup, R.string.mode_no_popup, R.string.mode_mute};
         java.util.function.IntConsumer[] close = new java.util.function.IntConsumer[1];
-        View firstRow = null;
         for (int mode = 0; mode < labels.length; mode++) {
             int choice = mode;
             Ui.ChoiceRow row = new Ui.ChoiceRow(activity, activity.getText(labels[mode]), null, ModeIcons.icon(activity, mode));
@@ -108,7 +109,6 @@ final class ModeMenu {
             row.setOnClickListener(view -> close[0].accept(choice));
             LinearLayout.LayoutParams rowLayout = Ui.fill(); rowLayout.bottomMargin = Ui.dp(activity, 2);
             sheet.addView(row, rowLayout);
-            if (firstRow == null) firstRow = row;
         }
         int sheetWidth = Math.min(host.getWidth(), Ui.dp(activity, 560));
         overlay.addView(sheet, new FrameLayout.LayoutParams(sheetWidth, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
@@ -131,6 +131,7 @@ final class ModeMenu {
         int scrolled = scrollDistance;
 
         card.setAlpha(0f);
+        int previousImportance = page.getImportantForAccessibility();
         page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         android.view.animation.Interpolator ease = new android.view.animation.PathInterpolator(.2f, .8f, .2f, 1f);
         scrim.animate().alpha(1f).setDuration(220).start();
@@ -142,16 +143,13 @@ final class ModeMenu {
         }
         sheet.setTranslationY(sheetHeight);
         sheet.animate().translationY(0f).setStartDelay(60).setDuration(320).setInterpolator(ease).start();
-        View focus = firstRow;
-        sheet.postDelayed(() -> focus.performAccessibilityAction(
-            android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null), 380);
 
         ModeMenu[] menu = new ModeMenu[1];
         Runnable remove = () -> {
             overlay.animate().cancel();
             if (overlay.getParent() == host) host.removeView(overlay);
             card.setAlpha(1f);
-            page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+            page.setImportantForAccessibility(previousImportance);
             if (menu[0].open) { menu[0].open = false; if (closed != null) closed.run(); }
         };
         close[0] = choice -> {

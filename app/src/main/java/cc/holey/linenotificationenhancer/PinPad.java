@@ -10,6 +10,7 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 
 /** A number pad with a dot for each entered digit. The last digit hands over the PIN. */
+@android.annotation.SuppressLint("ViewConstructor") // Created in code with the keypad layout and input callback.
 final class PinPad extends LinearLayout {
     private final java.util.function.Consumer<String> entered;
     private final LinearLayout dots, keys;

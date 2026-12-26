@@ -1,6 +1,5 @@
 package cc.holey.linenotificationenhancer;
 
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -17,9 +16,7 @@ final class AppLockBiometrics {
 
     static Status status(Context context) {
         if (Build.VERSION.SDK_INT < 28) return Status.UNSUPPORTED;
-        if (Build.VERSION.SDK_INT >= 29) return Checks.status(context);
-        // Android 9 cannot say whether a fingerprint is enrolled without showing the prompt, which then explains it.
-        return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_FINGERPRINT) ? Status.READY : Status.UNSUPPORTED;
+        return Checks.status(context);
     }
 
     /** Whether unlocking with biometrics is turned on and possible now. */
@@ -36,10 +33,13 @@ final class AppLockBiometrics {
         return cancel;
     }
 
-    @TargetApi(29)
     private static final class Checks {
         @SuppressWarnings("deprecation")
         static Status status(Context context) {
+            // Android 9 cannot check enrollment until it displays the prompt.
+            if (Build.VERSION.SDK_INT < 29)
+                return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
+                    ? Status.READY : Status.UNSUPPORTED;
             BiometricManager manager = context.getSystemService(BiometricManager.class);
             if (manager == null) return Status.UNSUPPORTED;
             int result = Build.VERSION.SDK_INT >= 30 ? manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)
@@ -49,10 +49,10 @@ final class AppLockBiometrics {
         }
     }
 
-    @TargetApi(28)
     private static final class Prompt {
         static void show(Activity activity, CharSequence title, CharSequence cancelLabel, CancellationSignal cancel,
                 Runnable accepted, java.util.function.Consumer<CharSequence> failed) {
+            if (Build.VERSION.SDK_INT < 28) { failed.accept(null); return; }
             BiometricPrompt.Builder builder = new BiometricPrompt.Builder(activity).setTitle(title)
                 .setNegativeButton(cancelLabel, activity.getMainExecutor(), (dialog, which) -> failed.accept(null));
             // A recognized face unlocks right away, without a further tap.

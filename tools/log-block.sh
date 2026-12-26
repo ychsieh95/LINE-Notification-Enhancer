@@ -1,15 +1,9 @@
-# Canonical color/log boilerplate shared by scripts across this repo.
+# Color and log functions for the scripts in tools/, currently sync-history.sh:
+#   source "$root/tools/log-block.sh"
 #
-# Scripts that run in place from this repo checkout (e.g. bottles-line/line-setup.sh)
-# can source this file directly:
-#   REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-#   source "$REPO_ROOT/lib/log-block.sh"
-#
-# Scripts that get copied out standalone (~/.local/bin for cron/systemd/
-# desktop-entry use, decoupled from this checkout) can't rely on a runtime
-# `source` — it would break once deployed. Those instead wrap their own
-# copy of the block below with the markers, then run ./sync-log-block.sh
-# to keep it in sync with this canonical copy.
+# The block between the markers is a copy shared with scripts in other
+# projects, and the script its first marker names is not in this repository.
+# Keep the markers and the block unchanged so the copies stay the same.
 #
 # >>> shared-log-block (managed by sync-log-block.sh — do not edit by hand) >>>
 # Define color codes (disabled per-stream when output is not a terminal,

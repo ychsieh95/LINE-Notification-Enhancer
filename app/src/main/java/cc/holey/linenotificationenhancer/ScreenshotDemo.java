@@ -7,7 +7,15 @@ import java.util.List;
 /** Release-safe bridge: the controller class exists only in the debug source set. */
 final class ScreenshotDemo {
     private static final String CONTROLLER = "cc.holey.linenotificationenhancer.DebugScreenshotController";
+    // Notification processing checks the demo state several times. Resolve the optional class
+    // once so production builds do not throw a ClassNotFoundException on every check.
+    private static final Class<?> controller = findController();
     private ScreenshotDemo() {}
+
+    private static Class<?> findController() {
+        try { return Class.forName(CONTROLLER); }
+        catch (ClassNotFoundException absent) { return null; }
+    }
 
     static boolean active() { return Boolean.TRUE.equals(call("active")); }
     static String scenario() { Object value = call("scenario"); return value instanceof String ? (String) value : null; }
@@ -104,9 +112,9 @@ final class ScreenshotDemo {
     }
 
     private static Object call(String name) {
+        if (controller == null) return null;
         try {
-            Class<?> type = Class.forName(CONTROLLER);
-            Method method = type.getDeclaredMethod(name);
+            Method method = controller.getDeclaredMethod(name);
             return method.invoke(null);
         } catch (ReflectiveOperationException ignored) {
             return null;

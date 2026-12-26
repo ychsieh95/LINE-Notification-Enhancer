@@ -82,6 +82,8 @@ final class AppLock {
     // ---------------------------------------------------------------- the PIN or pattern
 
     /** Saves a new PIN or pattern and turns the lock on, keeping its other settings; the app stays unlocked. */
+    // Finish the write on the background thread before reporting that the lock is set.
+    @android.annotation.SuppressLint("ApplySharedPref")
     static void set(Context context, String kind, String secret, Runnable saved) {
         Context app = context.getApplicationContext();
         background(() -> {
@@ -99,6 +101,8 @@ final class AppLock {
     static void turnOff(Context context) { prefs(context).edit().clear().apply(); }
 
     /** Checks an entered PIN or pattern. The attempt is counted first, so closing the app cannot avoid the wait. */
+    // The background thread must finish recording the attempt before verifying it, and reset it before returning.
+    @android.annotation.SuppressLint("ApplySharedPref")
     static void check(Context context, String secret, java.util.function.Consumer<Boolean> result) {
         Context app = context.getApplicationContext();
         SharedPreferences saved = prefs(app);

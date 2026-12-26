@@ -106,7 +106,7 @@ R8 writes `app/build/outputs/mapping/release/mapping.txt`, and AGP embeds the ma
 
 ### Current release
 
-The Play Store release is **1.2.9**, version code **30**, dated **2026-12-23**. `version.properties` supplies these values to both build paths. The app update history uses the same version and date.
+The Play Store release is **1.2.10**, version code **31**, dated **2026-12-26**. `version.properties` supplies these values to both build paths. The app update history uses the same version and date.
 
 Use the Gradle release bundle for Play Store uploads. Build and check it with `gradle :app:bundleRelease :app:lintRelease`. Sign the AAB with the existing upload key before uploading. The standalone SDK script signs development APKs with a debug key; those APKs are for local verification. Keep the signed AAB and its matching R8 `mapping.txt` together, and keep signing credentials outside version control.
 
@@ -446,7 +446,7 @@ To test the icon apply flow after installing the app and test APK, run:
 adb shell am instrument -w cc.holey.linenotificationenhancer.test/cc.holey.linenotificationenhancer.AppIconFlowTest
 ```
 
-This launches through the real launcher entry, applies White and Black, waits for delayed package-change broadcasts, checks that the screen and task remain open, verifies one enabled launcher icon and repeated Apply behavior, and restores the original icon settings.
+This launches through the real launcher entry, applies White and Black, waits for delayed package-change broadcasts, checks that the screen and task remain open, verifies one enabled launcher icon and repeated Apply behavior, and restores the original icon settings. It takes about four minutes; let it finish, because stopping it early leaves the last tested icon applied.
 
 Notification icon regression checks (requires the app and test APK installed):
 

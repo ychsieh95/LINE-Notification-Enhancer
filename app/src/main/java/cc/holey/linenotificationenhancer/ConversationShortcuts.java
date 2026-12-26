@@ -10,10 +10,12 @@ import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Shader;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.util.Log;
+import android.util.LruCache;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Set;
@@ -23,15 +25,45 @@ final class ConversationShortcuts {
     private static final String PREFIX = "line-chat:";
     static final String EXTRA_CHAT = "conversation_id";
 
+    // Only keep recent, app-owned avatar pixels. Android remains authoritative about which
+    // shortcuts are still dynamic, including entries evicted by another conversation.
+    private static final LruCache<String, Published> recent = new LruCache<>(8);
+    private static final class Published {
+        final Bitmap picture;
+        final String title;
+
+        Published(Bitmap picture, String title) {
+            this.picture = picture;
+            this.title = title;
+        }
+
+        boolean matches(Bitmap current) {
+            return picture == current || (picture != null && current != null && picture.sameAs(current));
+        }
+    }
+
     static String publish(Context context, MessageBuffer.Chat chat, Icon icon) {
         if (Build.VERSION.SDK_INT < 30) return null;
         String id = PREFIX + chat.id;
         try {
+            ShortcutManager manager = context.getSystemService(ShortcutManager.class);
+            Drawable drawable = icon == null ? null : icon.loadDrawable(context);
+            Bitmap picture = drawable instanceof BitmapDrawable ? ((BitmapDrawable) drawable).getBitmap() : null;
+            Published previous = recent.get(chat.id);
+            if (previous != null && previous.title.equals(chat.title) && previous.matches(picture)
+                    && (picture != null || icon == null)) {
+                // Rank updates for *other* chats can change this entry's timestamp too.
+                for (ShortcutInfo entry : manager.getShortcuts(ShortcutManager.FLAG_MATCH_DYNAMIC)) {
+                    if (id.equals(entry.getId()) && entry.isEnabled() && chat.title.contentEquals(entry.getShortLabel())) return id;
+                }
+            }
+            recent.remove(chat.id);
             // A shortcut can outlive LINE's resource or URI access. Give Android
             // an owned bitmap instead of retaining a reference to LINE's icon.
-            Icon avatar = shortcutIcon(context, icon);
+            Icon avatar = shortcutIcon(context, drawable);
             Person person = new Person.Builder().setName(chat.title).setKey(chat.id)
                 .setIcon(avatar).build();
+            long requested = System.currentTimeMillis();
             ShortcutInfo shortcut = new ShortcutInfo.Builder(context, id)
                 .setShortLabel(chat.title).setLongLabel(chat.title)
                 .setIcon(avatar).setPerson(person).setLongLived(true)
@@ -40,12 +72,15 @@ final class ConversationShortcuts {
                 .build();
             // Unlike addDynamicShortcuts, push handles the launcher's dynamic
             // shortcut limit. Older long-lived entries can remain cached.
-            ShortcutManager manager = context.getSystemService(ShortcutManager.class);
             manager.pushDynamicShortcut(shortcut);
             // A rate-limited push can be ignored. Only link a published entry.
             for (ShortcutInfo entry : manager.getShortcuts(
                     ShortcutManager.FLAG_MATCH_DYNAMIC | ShortcutManager.FLAG_MATCH_CACHED)) {
-                if (id.equals(entry.getId())) return id;
+                if (!id.equals(entry.getId())) continue;
+                if (entry.isDynamic() && entry.getLastChangedTimestamp() >= requested
+                        && (icon == null || picture != null && picture.getWidth() <= 192 && picture.getHeight() <= 192))
+                    recent.put(chat.id, new Published(picture, chat.title));
+                return id;
             }
         } catch (IllegalArgumentException | IllegalStateException | SecurityException e) {
             Log.w("ConversationShortcuts", "Cannot publish conversation shortcut", e);
@@ -53,8 +88,7 @@ final class ConversationShortcuts {
         return null;
     }
 
-    private static Icon shortcutIcon(Context context, Icon icon) {
-        Drawable drawable = icon == null ? null : icon.loadDrawable(context);
+    private static Icon shortcutIcon(Context context, Drawable drawable) {
         if (drawable == null) return Icon.createWithResource(context, R.drawable.ic_chat);
         int size = 192;
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
@@ -74,6 +108,7 @@ final class ConversationShortcuts {
 
     static void retain(Context context, Set<String> live) {
         if (Build.VERSION.SDK_INT < 30) return;
+        for (String id : recent.snapshot().keySet()) if (!live.contains(id)) recent.remove(id);
         try {
             ShortcutManager manager = context.getSystemService(ShortcutManager.class);
             ArrayList<String> expired = new ArrayList<>();
@@ -92,6 +127,7 @@ final class ConversationShortcuts {
 
     static void remove(Context context, String chatId) {
         if (Build.VERSION.SDK_INT < 30) return;
+        recent.remove(chatId);
         try {
             context.getSystemService(ShortcutManager.class)
                 .removeLongLivedShortcuts(Collections.singletonList(PREFIX + chatId));

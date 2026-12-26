@@ -46,7 +46,7 @@ public final class ControlCenterActivity extends InformationActivity {
         LinearLayout line = group(parent, R.string.notifications_and_conversations);
         line.setId(R.id.category_line_tiles);
         Rows.link(line, R.id.tile_notifications, R.drawable.ic_notifications, getText(R.string.home_notifications), notificationsSummary(), () -> open(SettingsActivity.class));
-        Rows.link(line, R.id.tile_calls, R.drawable.ic_call_answer, getText(R.string.home_line_calls), callsSummary(), () -> open(CallsActivity.class));
+        Rows.link(line, R.id.tile_calls, R.drawable.ic_line_call_answer, getText(R.string.home_line_calls), callsSummary(), () -> open(CallsActivity.class));
         Rows.link(line, R.id.tile_conversation_list, R.drawable.ic_chat, getText(R.string.category_conversation_list), listSummary(), () -> open(ConversationSettingsActivity.class));
 
         LinearLayout settings = group(parent, R.string.app_settings);

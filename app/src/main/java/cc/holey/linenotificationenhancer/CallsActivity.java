@@ -25,7 +25,7 @@ public final class CallsActivity extends InformationActivity {
     @Override protected void addSections(LinearLayout parent) {
         boolean enabled = !ScreenshotDemo.active() && CallAlerts.enabled(this);
         LinearLayout main = group(parent, 0);
-        Rows.toggle(main, R.id.call_popups_switch, R.drawable.ic_call_answer, getText(R.string.call_popups_switch),
+        Rows.toggle(main, R.id.call_popups_switch, R.drawable.ic_line_call_answer, getText(R.string.call_popups_switch),
             getString(R.string.call_popups_notice, "").trim(), enabled, on -> {
                 AppState.prefs(this).edit().putBoolean(CallAlerts.PREF, on).apply();
                 if (on) CallAlerts.createChannel(AppState.localized(this));
@@ -43,16 +43,17 @@ public final class CallsActivity extends InformationActivity {
         boolean full = CallAlerts.fullScreenChosen(this);
         Ui.SelectableTile notification = lockChoice(R.id.call_lock_notification_option, R.drawable.ic_notifications,
             R.string.call_lock_notification, !full, CallAlerts.LOCK_NOTIFICATION);
-        Ui.SelectableTile screen = lockChoice(R.id.call_lock_full_screen_option, R.drawable.ic_call_answer,
+        Ui.SelectableTile screen = lockChoice(R.id.call_lock_full_screen_option, R.drawable.ic_line_call_answer,
             R.string.call_lock_full_screen, full, CallAlerts.LOCK_FULL_SCREEN);
         choices.addView(screen, new LinearLayout.LayoutParams(0, -1, 1));
         LinearLayout.LayoutParams notificationLayout = new LinearLayout.LayoutParams(0, -1, 1); notificationLayout.setMarginStart(dp(12));
         choices.addView(notification, notificationLayout);
         lock.addView(choices, Ui.fill());
-        if (CallAlerts.needsFullScreenPermission(this)) {
+        android.content.Intent permission = CallAlerts.fullScreenSettings(this);
+        if (permission != null) {
             LinearLayout hint = Banners.warning(this, R.string.call_full_screen_title);
             Banners.text(hint, getString(R.string.call_full_screen_permission));
-            Banners.action(hint, R.string.call_full_screen_link, () -> startActivity(CallAlerts.fullScreenSettings(this)));
+            Banners.action(hint, R.string.call_full_screen_link, () -> startActivity(permission));
             LinearLayout.LayoutParams layout = Ui.fill(); layout.topMargin = dp(12);
             lock.addView(hint, layout);
         }
@@ -95,7 +96,7 @@ public final class CallsActivity extends InformationActivity {
     /** Lists the six left-to-right orders of Decline, Ignore, and Answer as small call buttons. */
     private void chooseOrder() {
         AlertDialog[] shown = new AlertDialog[1];
-        LinearLayout content = StyledDialogs.content(this, R.drawable.ic_call_answer, R.string.call_button_order,
+        LinearLayout content = StyledDialogs.content(this, R.drawable.ic_line_call_answer, R.string.call_button_order,
             R.string.call_button_order_message, false, null);
         String current = CallAlerts.buttonOrder(this);
         for (String order : CallRules.ORDERS) {
@@ -132,8 +133,8 @@ public final class CallsActivity extends InformationActivity {
             LinearLayout cell = Ui.vertical(this);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
             boolean colored = role != CallRules.ROLE_IGNORE;
-            ImageView circle = Ui.icon(this, role == CallRules.ROLE_ANSWER ? R.drawable.ic_call_answer
-                : role == CallRules.ROLE_DECLINE ? R.drawable.ic_call_decline : R.drawable.ic_close,
+            ImageView circle = Ui.icon(this, role == CallRules.ROLE_ANSWER ? R.drawable.ic_line_call_answer
+                : role == CallRules.ROLE_DECLINE ? R.drawable.ic_line_call_decline : R.drawable.ic_close,
                 colored ? getColor(R.color.on_call_button) : INK);
             circle.setBackground(Ui.oval(colored ? CallAlerts.roleColor(this, role) : color(R.color.neutral_surface)));
             circle.setPadding(dp(9), dp(9), dp(9), dp(9));

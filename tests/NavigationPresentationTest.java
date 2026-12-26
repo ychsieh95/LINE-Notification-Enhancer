@@ -53,6 +53,7 @@ public final class NavigationPresentationTest extends Instrumentation {
             // A run stopped partway leaves its fictional conversations in the saved previews.
             deleteTestConversations();
             MainActivity main = (MainActivity) open(MainActivity.class);
+            check(SystemDialogs.awaitFocus(this, main.getWindow()), "Conversations did not take focus");
             runOnMainSync(() -> {
                 check(main.findViewById(R.id.open_control_center) != null, "Conversations has no way to the Control center");
                 // Without notification access, the setup card takes the status pill's place.
@@ -221,6 +222,7 @@ public final class NavigationPresentationTest extends Instrumentation {
                 showConversation(main, null);
                 final View[] anchor = new View[1];
                 final int[] before = new int[3];
+                awaitModeButton(main);
                 runOnMainSync(() -> {
                     anchor[0] = lowestModeButton(main.getWindow().getDecorView(), main);
                     check(anchor[0] != null, "Compact conversation list has no visible notification mode button");
@@ -242,6 +244,14 @@ public final class NavigationPresentationTest extends Instrumentation {
                     check(overlay[0] != null && overlay[0].isAttachedToWindow(), "Notification mode menu did not open (" + motion + ")");
                     View sheet = overlay[0].findViewById(R.id.mode_menu_sheet), card = overlay[0].findViewById(R.id.mode_menu_card);
                     check(sheet != null && card != null, "Notification mode menu has no sheet or lifted row");
+                    View dismiss = ((ViewGroup) overlay[0]).getChildAt(0);
+                    check(dismiss.isClickable() && dismiss.getAccessibilityTraversalAfter() == sheet.getId(),
+                        "Dismissal must follow the menu in screen reader traversal");
+                    if (android.os.Build.VERSION.SDK_INT >= 28) {
+                        CharSequence pane = sheet.getAccessibilityPaneTitle();
+                        check(pane != null && pane.toString().startsWith(main.getString(R.string.notification_mode)),
+                            "Notification mode is missing from the accessibility pane title");
+                    }
                     int[] sheetAt = new int[2], overlayAt = new int[2], cardAt = new int[2];
                     sheet.getLocationOnScreen(sheetAt); overlay[0].getLocationOnScreen(overlayAt); card.getLocationOnScreen(cardAt);
                     int expectedWidth = Math.min(overlay[0].getWidth(), Math.round(560 * density(main)));
@@ -277,6 +287,7 @@ public final class NavigationPresentationTest extends Instrumentation {
             }
             // Choosing a mode from the menu saves it.
             showConversation(main, null);
+            awaitModeButton(main);
             runOnMainSync(() -> {
                 View button = lowestModeButton(main.getWindow().getDecorView(), main);
                 button.performClick();
@@ -325,6 +336,15 @@ public final class NavigationPresentationTest extends Instrumentation {
         } catch (ReflectiveOperationException failure) { throw new AssertionError(failure); }
     }
     private static int scrollY(MainActivity main) { return ((android.widget.ScrollView) field(main, "listScroll")).getScrollY(); }
+    /** Gives a slow device time to lay out the rebuilt list; the caller reports a button that never appears. */
+    private void awaitModeButton(MainActivity main) {
+        boolean[] ready = new boolean[1];
+        for (int attempt = 0; attempt < 100 && !ready[0]; attempt++) {
+            runOnMainSync(() -> ready[0] = !main.getWindow().getDecorView().isLayoutRequested()
+                && lowestModeButton(main.getWindow().getDecorView(), main) != null);
+            if (!ready[0]) android.os.SystemClock.sleep(50);
+        }
+    }
     /** The fully visible mode button nearest the bottom of the screen, clear of the navigation bar. */
     @SuppressWarnings("deprecation")
     private static View lowestModeButton(View root, MainActivity main) {
@@ -347,6 +367,15 @@ public final class NavigationPresentationTest extends Instrumentation {
                 && description.contentEquals(view.getContentDescription() == null ? "" : view.getContentDescription())) out.add(view);
         if (view instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
             collectModeButtons(((ViewGroup) view).getChildAt(i), description, out);
+    }
+    /** Waits until the view reached its end in {@code direction} and the opposite button shows; the caller checks the result. */
+    private void awaitScrolled(MainActivity main, android.widget.ScrollView scroll, int direction, int oppositeButton) {
+        boolean[] settled = new boolean[1];
+        for (int attempt = 0; attempt < 100 && !settled[0]; attempt++) {
+            android.os.SystemClock.sleep(50);
+            runOnMainSync(() -> settled[0] = !scroll.canScrollVertically(direction) && main.findViewById(oppositeButton).isShown());
+        }
+        waitForIdleSync();
     }
     private void checkAutomaticRefreshKeepsScroll(MainActivity main) {
         // Idle message queues can precede the next frame after replacing a page.
@@ -391,8 +420,7 @@ public final class NavigationPresentationTest extends Instrumentation {
             bottom.performClick();
         });
         // Let the smooth scroll finish and the buttons return after scrolling settles.
-        android.os.SystemClock.sleep(1200);
-        waitForIdleSync();
+        awaitScrolled(main, (android.widget.ScrollView) retained[0], 1, R.id.scroll_to_top);
         runOnMainSync(() -> {
             android.widget.ScrollView scroll = (android.widget.ScrollView) retained[0];
             check(!scroll.canScrollVertically(1), "Go-to-bottom button did not reach the latest message");
@@ -400,8 +428,7 @@ public final class NavigationPresentationTest extends Instrumentation {
             check(main.findViewById(R.id.scroll_to_top).isShown(), "Go-to-top is hidden away from the top");
             main.findViewById(R.id.scroll_to_top).performClick();
         });
-        android.os.SystemClock.sleep(1200);
-        waitForIdleSync();
+        awaitScrolled(main, (android.widget.ScrollView) retained[0], -1, R.id.scroll_to_bottom);
         runOnMainSync(() -> {
             check(((android.widget.ScrollView) retained[0]).getScrollY() == 0, "Go-to-top button did not reach the top");
             check(main.findViewById(R.id.scroll_to_top).getVisibility() != View.VISIBLE, "Go-to-top is shown at the top");
@@ -557,10 +584,13 @@ public final class NavigationPresentationTest extends Instrumentation {
                 View configureHandle = page.findViewById(R.id.notification_action_configure_handle);
                 check(list != null && configureHandle != null && page.findViewById(R.id.notification_action_open_line_handle) != null,
                     "Notification button handles missing");
+                checkReorderActions(configureHandle, false, true);
+                checkReorderActions(page.findViewById(R.id.notification_action_open_line_handle), true, false);
                 check(configureHandle.performAccessibilityAction(R.id.action_move_down, null), "Move down was not offered");
                 check("open_line,configure".equals(prefs.getString(NotificationActions.KEY, null)), "Moved button order was not saved");
                 View firstRow = list.getChildAt(0);
                 check(firstRow.findViewById(R.id.notification_action_open_line) != null, "List did not follow the new order");
+                checkReorderActions(page.findViewById(R.id.notification_action_configure_handle), true, false);
                 check(page.findViewById(R.id.notification_action_configure_handle).performAccessibilityAction(R.id.action_move_up, null)
                     && NotificationActions.DEFAULT.equals(prefs.getString(NotificationActions.KEY, null)), "Move up did not restore the order");
             } finally {
@@ -705,6 +735,18 @@ public final class NavigationPresentationTest extends Instrumentation {
             });
             waitForIdleSync();
         }
+    }
+
+    private static void checkReorderActions(View handle, boolean up, boolean down) {
+        check(handle.isImportantForAccessibility() && handle.getContentDescription() != null,
+            "Reorder handle is hidden from accessibility services or unnamed");
+        boolean hasUp = false, hasDown = false;
+        for (android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction action :
+                handle.createAccessibilityNodeInfo().getActionList()) {
+            if (action.getId() == R.id.action_move_up) hasUp = handle.getResources().getText(R.string.move_up).equals(action.getLabel());
+            if (action.getId() == R.id.action_move_down) hasDown = handle.getResources().getText(R.string.move_down).equals(action.getLabel());
+        }
+        check(hasUp == up && hasDown == down, "Reorder handle does not advertise the available moves");
     }
 
     private void checkCallsPage(Activity page) {
@@ -929,6 +971,10 @@ public final class NavigationPresentationTest extends Instrumentation {
                 prefs.edit().clear().putString("language", "en-US").putBoolean("master", true)
                     .putBoolean("replace", false).putInt("mode:" + id, 2).apply();
                 ConversationBackup.Data data = new ConversationBackup.Data();
+                data.appIcon = AppIconSettings.appliedIcon(activity);
+                data.appIconColor = AppIconSettings.appliedColor(activity);
+                data.localPreviewStorage = PreviewStorage.local(activity);
+                data.messageLimit = MessageLimitSettings.value(activity);
                 data.sections = ConversationBackup.APP_SETTINGS; data.language = "zh-TW"; data.color = "blue";
                 data.notificationLayout = "aligned";
                 data.customLayoutStyle = "inbox";
@@ -959,6 +1005,23 @@ public final class NavigationPresentationTest extends Instrumentation {
                 check(prefs.getInt("mode:" + id, -1) == 1, "Conversation settings were not imported");
                 check(prefs.getString("language", "").equals("zh-TW") && prefs.getBoolean("master", false)
                     && !prefs.getBoolean("replace", true) && prefs.getString("color", "").equals("blue"), "Conversation-only import overwrote app settings");
+                prefs.edit().putBoolean("notification_action_configure", false).putBoolean("notification_action_open_line", false)
+                    .putInt("app_icon", 7).putString("app_icon_color", "yellow").putBoolean("pinned:" + id, true)
+                    .putBoolean("hidden:" + id, true).putInt("premute:" + id, 1).apply();
+                data.sections = ConversationBackup.APP_SETTINGS | ConversationBackup.CONVERSATION_SETTINGS;
+                data.sourceVersion = 6;
+                data.process = true;
+                BackupStorage.merge(isolated, ConversationBackup.select(data, data.sections));
+                check(!prefs.getBoolean("notification_action_configure", true) && !prefs.getBoolean("notification_action_open_line", true)
+                    && prefs.getInt("app_icon", 0) == 7 && "yellow".equals(prefs.getString("app_icon_color", "")),
+                    "Legacy import changed action buttons or icon");
+                check(prefs.getBoolean("pinned:" + id, false) && prefs.getBoolean("hidden:" + id, false)
+                    && prefs.getInt("premute:" + id, -1) == 1, "Legacy import lost conversation controls");
+                data.sourceVersion = 20;
+                data.sections = ConversationBackup.CONVERSATION_SETTINGS;
+                BackupStorage.merge(isolated, data);
+                check(!prefs.contains("pinned:" + id) && !prefs.contains("hidden:" + id) && !prefs.contains("premute:" + id),
+                    "Explicit off values in a newer backup were ignored");
                 ConversationBackup.Data snapshot = BackupStorage.snapshot(isolated, ConversationBackup.CONVERSATION_SETTINGS);
                 check(snapshot.sections == ConversationBackup.CONVERSATION_SETTINGS, "Snapshot ignored section selection");
                 for (ConversationBackup.Entry item : snapshot.entries) check(item.chat.messages.isEmpty(), "Settings-only export leaked messages");
@@ -1042,13 +1105,7 @@ public final class NavigationPresentationTest extends Instrumentation {
             int[][] rows = {{R.id.pin_conversation_switch, R.id.pin_conversation_help, R.string.pin_to_top, R.string.pin_to_top_detail},
                 {R.id.hide_conversation_switch, R.id.hide_conversation_help, R.string.hide_conversation, R.string.hide_conversation_detail}};
             for (int[] row : rows) {
-                long ready = android.os.SystemClock.uptimeMillis() + 5000;
-                boolean[] optionsFocused = {false};
-                while (!optionsFocused[0] && android.os.SystemClock.uptimeMillis() < ready) {
-                    android.os.SystemClock.sleep(50);
-                    runOnMainSync(() -> optionsFocused[0] = shown[0].getWindow().getDecorView().hasWindowFocus());
-                }
-                check(optionsFocused[0], "Conversation options did not take focus");
+                check(SystemDialogs.awaitFocus(this, shown[0].getWindow()), "Conversation options did not take focus");
                 runOnMainSync(() -> {
                     View root = shown[0].getWindow().getDecorView();
                     String name = main.getString(row[2]);

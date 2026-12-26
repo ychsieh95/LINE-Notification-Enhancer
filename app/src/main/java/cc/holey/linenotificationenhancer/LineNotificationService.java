@@ -72,6 +72,13 @@ public final class LineNotificationService extends NotificationListenerService {
         // Rebuild enhanced notifications left visible across an app update so
         // presentation fixes apply without waiting for another LINE message.
         handler.post(this::applyLayoutSetting);
+        // Warm stored previews once the listener is idle, without delaying pending notifications
+        // or racing a settings change, clear or import on the main thread.
+        Looper.myQueue().addIdleHandler(() -> {
+            if (instance == this && AppState.prefs(this).getBoolean("master", true)
+                    && !ScreenshotDemo.active() && PreviewStorage.local(this)) AppState.buffer(this);
+            return false;
+        });
         handler.postDelayed(expiry, 60_000);
     }
     @Override public void onDestroy() {
@@ -121,9 +128,11 @@ public final class LineNotificationService extends NotificationListenerService {
         } catch (RuntimeException ignored) { }
     }
     static boolean canPublish(Context c) {
+        return notificationsAllowed(c) && (channelEnabled(c, CHANNEL) || channelEnabled(c, POPUP_CHANNEL));
+    }
+    private static boolean notificationsAllowed(Context c) {
         return c.getSystemService(NotificationManager.class).areNotificationsEnabled()
-            && (Build.VERSION.SDK_INT < 33 || c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-            && (channelEnabled(c, CHANNEL) || channelEnabled(c, POPUP_CHANNEL));
+            && (Build.VERSION.SDK_INT < 33 || c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED);
     }
     private static boolean channelEnabled(Context c, String channelId) {
         NotificationChannel channel = c.getSystemService(NotificationManager.class).getNotificationChannel(channelId);
@@ -235,8 +244,27 @@ public final class LineNotificationService extends NotificationListenerService {
             ? message.getSenderPerson().getIcon() : null;
     }
 
+    /** Opt-in demo measurements in microseconds. Never log identifiers or notification content. */
+    private static final class Timing {
+        static final String TAG = "ReplacementTiming";
+        final long start = SystemClock.elapsedRealtimeNanos();
+        long parsed, pictures, buffered, shortcutStart, shortcutEnd, built;
+
+        void report() {
+            long end = SystemClock.elapsedRealtimeNanos();
+            android.util.Log.d(TAG, "parse=" + (parsed - start) / 1000
+                + " avatars=" + (pictures - parsed) / 1000 + " buffer=" + (buffered - pictures) / 1000
+                + " build=" + (built - buffered - (shortcutEnd - shortcutStart)) / 1000
+                + " shortcut=" + (shortcutEnd - shortcutStart) / 1000
+                + " postAndCancel=" + (end - built) / 1000 + " total=" + (end - start) / 1000);
+        }
+    }
+
     @Override public void onNotificationPosted(StatusBarNotification sbn) {
-        if (ScreenshotDemo.active() || !LINE_PACKAGE.equals(sbn.getPackageName()) || !AppState.prefs(this).getBoolean("master", true)) return;
+        if (!LINE_PACKAGE.equals(sbn.getPackageName())) return;
+        Timing timing = getPackageName().endsWith(".debug") && android.util.Log.isLoggable(Timing.TAG, android.util.Log.DEBUG)
+            ? new Timing() : null;
+        if (ScreenshotDemo.active() || !AppState.prefs(this).getBoolean("master", true)) return;
         Notification n = sbn.getNotification();
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
         // Calls are never captured, replaced, or muted. When LINE's call cannot pop up, the app may
@@ -276,7 +304,8 @@ public final class LineNotificationService extends NotificationListenerService {
         while (sources.size() > 200) sources.remove(sources.keySet().iterator().next());
         AppState.rememberLink(id, n.contentIntent);
         // Muting also covers notifications with no readable text, such as photos.
-        if (AppState.muted(this, id)) {
+        boolean muted = AppState.muted(this, id);
+        if (muted) {
             getSystemService(NotificationManager.class).cancel(id, 1);
             cancelNotification(sbn.getKey());
         }
@@ -285,6 +314,7 @@ public final class LineNotificationService extends NotificationListenerService {
         MessageBuffer.Message incoming = null;
         long now = System.currentTimeMillis();
         Notification.MessagingStyle.Message latest = latestMessage(messages);
+        if (timing != null) timing.parsed = SystemClock.elapsedRealtimeNanos();
         // LINE's large icon is a one-to-one chat's or an OpenChat's own picture. In a group it is the latest
         // sender's, so a group keeps none and shows its initial, including over one kept by earlier versions.
         boolean memberPicture = group && !lineOpenChat(extras, group);
@@ -304,6 +334,7 @@ public final class LineNotificationService extends NotificationListenerService {
             Icon face = group ? senderIcon(latest) : null;
             if (face != null) AvatarStore.remember(this, AvatarStore.sender(id, sender), face);
             incoming = new MessageBuffer.Message(sender, text(latest.getText()), Math.min(time, now), sticker);
+            if (timing != null) timing.pictures = SystemClock.elapsedRealtimeNanos();
             changed = AppState.buffer(this).add(id, title, group, incoming, now,
                 RetentionSettings.previewValue(this), DuplicateMessageSettings.value(this));
         } else {
@@ -321,15 +352,20 @@ public final class LineNotificationService extends NotificationListenerService {
                 long time = n.when > 0 ? Math.min(n.when, now) : Math.min(sbn.getPostTime(), now);
                 String sender = group && !notificationTitle.isEmpty() ? notificationTitle : title;
                 incoming = new MessageBuffer.Message(sender, body, time, sticker);
+                if (timing != null) timing.pictures = SystemClock.elapsedRealtimeNanos();
                 changed = AppState.buffer(this).add(id, title, group, incoming, now,
                     RetentionSettings.previewValue(this), DuplicateMessageSettings.value(this));
             }
         }
         if (!readable) return; // Never replace an attachment-only notification with older text.
-        if (!AppState.muted(this, id)) {
+        if (!muted) {
             // Always establish a visible replacement before removing LINE's notification.
-            boolean published = changed ? publish(id, title, group, incoming) : enhancedVisible(id);
-            if (published && AppState.prefs(this).getBoolean("replace", false)) cancelNotification(sbn.getKey());
+            if (timing != null) timing.buffered = SystemClock.elapsedRealtimeNanos();
+            boolean published = changed ? publish(id, title, group, incoming, timing) : enhancedVisible(id);
+            if (published && AppState.prefs(this).getBoolean("replace", false)) {
+                cancelNotification(sbn.getKey());
+                if (timing != null && changed) timing.report();
+            }
             // Show the text first, then repost quietly once the sticker image is cached.
             if (published && incoming != null && incoming.sticker != null)
                 StickerImages.fetch(this, incoming.sticker, id, () -> handler.post(() -> applyChatSettings(id)));
@@ -453,9 +489,8 @@ public final class LineNotificationService extends NotificationListenerService {
         return style;
     }
 
-    private Notification.Style conversationStyle(MessageBuffer.Chat chat, Icon icon) {
-        if (NotificationLayoutSettings.aligned(this)) {
-            String custom = NotificationLayoutSettings.customStyle(this);
+    private Notification.Style conversationStyle(MessageBuffer.Chat chat, Icon icon, String custom, Context localized) {
+        if (custom != null) {
             if (NotificationLayoutSettings.BIG_TEXT.equals(custom))
                 return new Notification.BigTextStyle().setBigContentTitle(chat.title).bigText(history(chat));
             if (NotificationLayoutSettings.INBOX.equals(custom)) return alignedInboxStyle(chat);
@@ -466,7 +501,7 @@ public final class LineNotificationService extends NotificationListenerService {
         }
         // A sender Person with an icon lets System UI render a conversation
         // avatar with the app badge, instead of treating it as a content image.
-        Person self = new Person.Builder().setName(localizedString(R.string.app_name))
+        Person self = new Person.Builder().setName(localized.getString(R.string.app_name))
             .setKey("self").build();
         Notification.MessagingStyle style = new Notification.MessagingStyle(self)
             .setGroupConversation(chat.group);
@@ -537,16 +572,17 @@ public final class LineNotificationService extends NotificationListenerService {
         }
         return chat;
     }
-    private boolean publish(String id, String title, boolean group, MessageBuffer.Message incoming) {
+    private boolean publish(String id, String title, boolean group, MessageBuffer.Message incoming, Timing timing) {
         Notification existing = activeNotification(id);
         MessageBuffer.Chat chat = notificationConversation(id, title, group, existing, incoming,
             System.currentTimeMillis(), RetentionSettings.notificationValue(this),
             DuplicateMessageSettings.value(this));
-        return publish(chat, existing, true);
+        return publish(chat, existing, true, timing);
     }
-    private boolean publish(MessageBuffer.Chat chat, Notification existing, boolean alert) {
+    private boolean publish(MessageBuffer.Chat chat, Notification existing, boolean alert, Timing timing) {
         String id = chat.id;
-        if (!canPublish(this) || !channelEnabled(this, channelFor(this, id))
+        String channel = channelFor(this, id);
+        if (!notificationsAllowed(this) || !channelEnabled(this, channel)
                 || !AppState.enabled(this, id) || AppState.muted(this, id)) return false;
         if (chat.messages.isEmpty()) return false;
         Icon icon = AvatarStore.icon(this, id);
@@ -555,21 +591,24 @@ public final class LineNotificationService extends NotificationListenerService {
         if (open == null && existing != null) open = existing.contentIntent;
         if (open == null) open = PendingIntent.getActivity(this, id.hashCode(),
             new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification notification = conversationNotification(chat, icon, open, alert);
+        Notification notification = conversationNotification(chat, icon, open, channel, alert, timing);
+        if (timing != null) timing.built = SystemClock.elapsedRealtimeNanos();
         try { getSystemService(NotificationManager.class).notify(id, 1, notification); return true; }
         catch (SecurityException e) { return false; }
     }
 
     Notification conversationNotification(MessageBuffer.Chat chat, Icon icon, PendingIntent open) {
-        return conversationNotification(chat, icon, open, true);
+        return conversationNotification(chat, icon, open, channelFor(this, chat.id), true, null);
     }
-    private Notification conversationNotification(MessageBuffer.Chat chat, Icon icon, PendingIntent open, boolean alert) {
+    private Notification conversationNotification(MessageBuffer.Chat chat, Icon icon, PendingIntent open, String channel, boolean alert, Timing timing) {
         // LINE shows a group's latest sender rather than the group's picture, so a group shows its colored initial.
         if (icon == null && chat.group) icon = Ui.monogramIcon(this, chat.id, chat.title);
         MessageBuffer.Message latest = chat.messages.get(chat.messages.size() - 1);
         String preview = chat.group && !latest.sender.isEmpty()
             ? latest.sender + ": " + latest.text : latest.text;
-        String channel = channelFor(this, chat.id);
+        Context localized = AppState.localized(this);
+        SharedPreferences settings = AppState.prefs(this);
+        String custom = NotificationLayoutSettings.aligned(this) ? NotificationLayoutSettings.customStyle(this) : null;
         // Store only the notification's displayed messages inside Android's
         // notification, including the BigTextStyle fallback on Android 8.
         int start = historyStart(chat);
@@ -590,17 +629,16 @@ public final class LineNotificationService extends NotificationListenerService {
             // slot, rather than drawing a second avatar inside custom content.
             .setLargeIcon(icon)
             .setContentText(preview)
-            .setStyle(conversationStyle(chat, icon))
+            .setStyle(conversationStyle(chat, icon, custom, localized))
             .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(!alert)
             .setWhen(chat.latest()).setShowWhen(true)
             .setCategory(Notification.CATEGORY_MESSAGE).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(NotificationIcons.style(this, new Notification.Builder(this, channel))
-                .setContentTitle(localizedString(R.string.app_name)).setContentText(localizedString(R.string.notification_new_messages)).build());
+                .setContentTitle(localized.getString(R.string.app_name)).setContentText(localized.getString(R.string.notification_new_messages)).build());
         long retention = RetentionSettings.notificationValue(this);
         if (retention != AutoClear.NEVER)
             builder.setTimeoutAfter(Math.max(1, AutoClear.expiry(chat.latest(), retention) - System.currentTimeMillis()));
-        if (NotificationLayoutSettings.aligned(this)
-                && NotificationLayoutSettings.REMOTE_VIEWS.equals(NotificationLayoutSettings.customStyle(this)))
+        if (NotificationLayoutSettings.REMOTE_VIEWS.equals(custom))
             builder.setCustomBigContentView(alignedContent(chat));
         Intent configureIntent = new Intent(this, MainActivity.class)
             .setAction(getPackageName() + ".CONFIGURE_CONVERSATION." + chat.id)
@@ -611,38 +649,40 @@ public final class LineNotificationService extends NotificationListenerService {
         // The button starts an activity so System UI closes the shade before LINE opens.
         PendingIntent openLine = OpenLineActivity.intent(this, chat.id, open);
         // Buttons appear in the order chosen in Notifications → Buttons on notifications.
-        for (String action : NotificationActions.list(AppState.prefs(this).getString(NotificationActions.KEY, null))) {
-            if (NotificationActions.CONFIGURE.equals(action) && AppState.prefs(this).getBoolean("notification_action_configure", true))
+        for (String action : NotificationActions.list(settings.getString(NotificationActions.KEY, null))) {
+            if (NotificationActions.CONFIGURE.equals(action) && settings.getBoolean("notification_action_configure", true))
                 builder.addAction(new Notification.Action.Builder(
-                    R.drawable.ic_tune, localizedString(R.string.configure_conversation), configure).build());
-            if (NotificationActions.OPEN_LINE.equals(action) && AppState.prefs(this).getBoolean("notification_action_open_line", true))
+                    R.drawable.ic_tune, localized.getString(R.string.configure_conversation), configure).build());
+            if (NotificationActions.OPEN_LINE.equals(action) && settings.getBoolean("notification_action_open_line", true))
                 builder.addAction(new Notification.Action.Builder(
-                    R.drawable.ic_open_external, localizedString(R.string.open_line), openLine).build());
+                    R.drawable.ic_open_external, localized.getString(R.string.open_line), openLine).build());
         }
         // Publishing the shortcut before the notification is required for the
         // conversation avatar in System UI, including the collapsed template.
+        if (timing != null) timing.shortcutStart = SystemClock.elapsedRealtimeNanos();
         String shortcutId = ConversationShortcuts.publish(this, chat, icon);
+        if (timing != null) timing.shortcutEnd = SystemClock.elapsedRealtimeNanos();
         if (shortcutId != null) builder.setShortcutId(shortcutId);
         return builder.build();
     }
     void applyChatSettings(String id) {
+        applyChatSettings(id, activeNotification(id));
+    }
+    private void applyChatSettings(String id, Notification existing) {
         if (!AppState.enabled(this, id) || AppState.muted(this, id)) {
             getSystemService(NotificationManager.class).cancel(id, 1);
             ConversationShortcuts.remove(this, id);
-        } else {
-            Notification existing = activeNotification(id);
-            if (existing != null) {
-                String title = existing.extras.getString(VISIBLE_TITLE);
-                if (title == null) title = text(existing.extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE));
-                if (title.isEmpty()) title = text(existing.extras.getCharSequence(Notification.EXTRA_TITLE));
-                boolean group = existing.extras.getBoolean(VISIBLE_GROUP, existing.extras.getBoolean("android.isGroupConversation"));
-                MessageBuffer.Chat chat = notificationConversation(id, title, group, existing, null,
-                    System.currentTimeMillis(), RetentionSettings.notificationValue(this));
-                if (chat.messages.isEmpty()) {
-                    getSystemService(NotificationManager.class).cancel(id, 1);
-                    ConversationShortcuts.remove(this, id);
-                } else if (publish(chat, existing, false)) replaceOriginals(id);
-            }
+        } else if (existing != null) {
+            String title = existing.extras.getString(VISIBLE_TITLE);
+            if (title == null) title = text(existing.extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE));
+            if (title.isEmpty()) title = text(existing.extras.getCharSequence(Notification.EXTRA_TITLE));
+            boolean group = existing.extras.getBoolean(VISIBLE_GROUP, existing.extras.getBoolean("android.isGroupConversation"));
+            MessageBuffer.Chat chat = notificationConversation(id, title, group, existing, null,
+                System.currentTimeMillis(), RetentionSettings.notificationValue(this));
+            if (chat.messages.isEmpty()) {
+                getSystemService(NotificationManager.class).cancel(id, 1);
+                ConversationShortcuts.remove(this, id);
+            } else if (publish(chat, existing, false, null)) replaceOriginals(id);
         }
         if (AppState.muted(this, id)) {
             for (Map.Entry<String,String> entry : sources.entrySet()) if (entry.getValue().equals(id)) cancelNotification(entry.getKey());
@@ -670,16 +710,20 @@ public final class LineNotificationService extends NotificationListenerService {
                 if (LINE_PACKAGE.equals(original.getPackageName())) onNotificationPosted(original);
         } catch (SecurityException ignored) { }
     }
-    void applyLayoutSetting() {
+    void applyLayoutSetting() { applySettings(true, Collections.emptySet()); }
+
+    /** Only Android's existing notifications supply content. Also enforce mutes without a visible replacement. */
+    void applySettings(boolean allVisible, Set<String> affected) {
         StatusBarNotification[] active = getSystemService(NotificationManager.class).getActiveNotifications();
-        if (active == null) return;
-        for (StatusBarNotification notification : active) {
-            if (notification.getId() != 1 || notification.getTag() == null) continue;
-            applyChatSettings(notification.getTag());
+        Set<String> remaining = new LinkedHashSet<>(affected);
+        if (active != null) for (StatusBarNotification posted : active) {
+            String id = posted.getTag();
+            if (posted.getId() != 1 || id == null) continue;
+            if (remaining.remove(id) || allVisible) applyChatSettings(id, posted.getNotification());
         }
+        for (String id : remaining) applyChatSettings(id, null);
     }
     void applyRetentionSetting() {
-        AppState.buffer(this).snapshot(System.currentTimeMillis(), RetentionSettings.previewValue(this)); AppState.savePreviews(this);
         applyLayoutSetting();
         refreshAll();
     }
@@ -692,7 +736,6 @@ public final class LineNotificationService extends NotificationListenerService {
     }
     void clearSession() {
         AppState.clearPreviews(this); AppState.LINKS.clear(); AvatarStore.clear(this); fallbackVersions.clear(); sources.clear();
-        StickerImages.clear(this);
         getSystemService(NotificationManager.class).cancelAll();
         ConversationShortcuts.clear(this);
     }
@@ -703,11 +746,12 @@ public final class LineNotificationService extends NotificationListenerService {
             latest = Math.max(latest, ((Bundle) item).getLong("time"));
         return AutoClear.live(latest, now, retention);
     }
-    private void refreshAll() {
+    void refreshAll() {
         long now = System.currentTimeMillis();
         long retention = RetentionSettings.notificationValue(this);
-        List<MessageBuffer.Chat> chats = AppState.buffer(this).snapshot(now, RetentionSettings.previewValue(this));
-        Set<String> live = new HashSet<>(); for (MessageBuffer.Chat c : chats) live.add(c.id);
+        Set<String> live = AppState.buffer(this).liveIds(now, RetentionSettings.previewValue(this));
+        // Expired previews also leave the saved file; nothing is written when none expired.
+        AppState.savePreviews(this);
         // Android owns visible notification content across process restarts. Keep
         // those conversations live even though the process-local preview buffer
         // starts empty, and cancel only enhanced notifications that have expired.

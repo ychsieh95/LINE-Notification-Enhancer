@@ -133,7 +133,7 @@ abstract class LockPageActivity extends NavigationActivity {
         if (busy || waiting) return;
         if (!AppLockRules.valid(pin != null ? AppLockRules.PIN : AppLockRules.PATTERN, secret)) {
             // The number pad only hands over complete PINs, so this is a pattern that is too short.
-            reject(getString(R.string.app_lock_pattern_short, AppLockRules.MIN_DOTS));
+            reject(getResources().getQuantityString(R.plurals.app_lock_pattern_short, AppLockRules.MIN_DOTS, AppLockRules.MIN_DOTS));
             return;
         }
         entered(secret);

@@ -44,6 +44,8 @@ final class ContactSender {
         }
 
         /** A read-only system property, or "" when it is unset or cannot be read. */
+        // Manufacturer skin versions have no common public API. Omit the optional value if access is blocked.
+        @android.annotation.SuppressLint("PrivateApi")
         private static String property(String key) {
             try {
                 Object value = Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, key);

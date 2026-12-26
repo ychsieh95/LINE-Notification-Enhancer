@@ -28,6 +28,9 @@ final class PermissionChecks {
         StyledDialogs.confirm(activity, R.drawable.ic_battery, R.string.battery_dialog_title, R.string.battery_dialog_message,
             R.string.allow, false, () -> requestBatteryExemption(activity));
     }
+    // Only after the user's confirmation. Real-time processing depends on LINE's local notifications,
+    // which this app cannot receive via its own FCM messages. Reassess if that delivery model changes.
+    @android.annotation.SuppressLint("BatteryLife")
     private static void requestBatteryExemption(android.app.Activity activity) {
         try {
             activity.startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,

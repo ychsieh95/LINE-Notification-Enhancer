@@ -55,6 +55,8 @@ final class SwipeRow extends FrameLayout {
     private float downX, downY, startOffset;
     private boolean dragging, tracking, armed, settled;
 
+    // The trays must stay on the physical edge uncovered by a left or right swipe in either layout direction.
+    @SuppressLint("RtlHardcoded")
     SwipeRow(Context c, View content, Action right, Action left, List<Action> rightTray, List<Action> leftTray, Listener listener) {
         super(c);
         this.content = content;

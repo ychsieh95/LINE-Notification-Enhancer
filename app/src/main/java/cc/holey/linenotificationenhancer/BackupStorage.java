@@ -57,11 +57,13 @@ final class BackupStorage {
         SharedPreferences.Editor edit = AppState.prefs(context).edit();
         boolean appSettings = (data.sections & ConversationBackup.APP_SETTINGS) != 0;
         boolean conversationSettings = (data.sections & ConversationBackup.CONVERSATION_SETTINGS) != 0;
+        boolean storageChanged = appSettings && data.hasPreviewStorage && data.localPreviewStorage != PreviewStorage.local(context);
+        if (storageChanged) AppState.buffer(context); // Load existing previews before switching storage modes.
         if (appSettings) edit.putString("language", data.language).putBoolean("master", data.process)
-            .putBoolean("replace", data.replace)
-            .putBoolean("notification_action_configure", data.configureAction)
-            .putBoolean("notification_action_open_line", data.openLineAction)
-            .putInt("app_icon", data.appIcon).putString("app_icon_color", data.appIconColor)
+            .putBoolean("replace", data.replace);
+        if (appSettings && data.hasActionSwitches()) edit.putBoolean("notification_action_configure", data.configureAction)
+            .putBoolean("notification_action_open_line", data.openLineAction);
+        if (appSettings && data.hasAppIcon()) edit.putInt("app_icon", data.appIcon).putString("app_icon_color", data.appIconColor)
             .putInt(AppIconSettings.ORDER_VERSION_KEY, AppIconSettings.ORDER_VERSION);
         if (appSettings && data.hasAutoClear) edit.putLong(RetentionSettings.PREVIEW_KEY, data.previewAutoClearMs)
             .putLong(RetentionSettings.NOTIFICATION_KEY, data.notificationAutoClearMs);
@@ -90,15 +92,23 @@ final class BackupStorage {
             edit.putString("notification_layout", data.notificationLayout);
         if (appSettings && data.customLayoutStyle != null)
             edit.putString("custom_layout_style", data.customLayoutStyle);
+        java.util.Set<String> affected = new java.util.LinkedHashSet<>();
         for (ConversationBackup.Entry entry : data.entries) {
             MessageBuffer.Chat chat = entry.chat;
             if (conversationSettings && entry.configured) {
                 edit.putString("title:" + chat.id, chat.title).putBoolean("group:" + chat.id, chat.group)
                     .putBoolean("enabled:" + chat.id, entry.enabled).putInt("mode:" + chat.id, entry.mode)
                     .putLong("mute:" + chat.id, entry.muteUntil);
-                if (entry.pinned) edit.putBoolean("pinned:" + chat.id, true); else edit.remove("pinned:" + chat.id);
-                if (entry.hidden) edit.putBoolean("hidden:" + chat.id, true); else edit.remove("hidden:" + chat.id);
-                if (entry.premute >= 0) edit.putInt("premute:" + chat.id, entry.premute); else edit.remove("premute:" + chat.id);
+                if (data.hasPins()) {
+                    if (entry.pinned) edit.putBoolean("pinned:" + chat.id, true); else edit.remove("pinned:" + chat.id);
+                }
+                if (data.hasHidden()) {
+                    if (entry.hidden) edit.putBoolean("hidden:" + chat.id, true); else edit.remove("hidden:" + chat.id);
+                }
+                if (data.hasPremute()) {
+                    if (entry.premute >= 0) edit.putInt("premute:" + chat.id, entry.premute); else edit.remove("premute:" + chat.id);
+                }
+                affected.add(chat.id);
             }
         }
         edit.apply();
@@ -107,24 +117,19 @@ final class BackupStorage {
         long previewRetention = appSettings && data.hasAutoClear
             ? data.previewAutoClearMs : RetentionSettings.previewValue(context);
         ConversationBackup.mergeMessages(data, AppState.buffer(context), now, previewRetention);
-        if (appSettings && data.hasPreviewStorage) {
+        if (storageChanged) {
             PreviewStorage.settingChanged(context, AppState.BUFFER, now, previewRetention);
             AvatarStore.settingChanged(context);
         } else AppState.savePreviews(context);
-        // Imported previews never reconstruct or publish system notifications.
-        // Apply controls only to existing notification content.
-        if (appSettings && LineNotificationService.instance != null) {
-            LineNotificationService.instance.updateLanguage();
-            LineNotificationService.instance.applyLayoutSetting();
-            LineNotificationService.instance.applyRetentionSetting();
-        }
+        // Apply the icon first so the service can refresh all presentation settings in one pass.
+        LineNotificationService service = LineNotificationService.instance;
         boolean processing = AppState.prefs(context).getBoolean("master", true);
-        if (appSettings && !processing) {
-            MainActivity.withdrawNotifications(context);
-        } else if (processing && LineNotificationService.instance != null) {
-            for (ConversationBackup.Entry entry : data.entries)
-                if (conversationSettings && entry.configured) LineNotificationService.instance.applyChatSettings(entry.chat.id);
-        }
+        if (appSettings && data.hasAppIcon()) AppIconSettings.apply(context, processing && service == null);
+        if (appSettings && service != null) service.createChannel();
+        if (appSettings && !processing) MainActivity.withdrawNotifications(context);
+        else if (processing && service != null && (appSettings || !affected.isEmpty()))
+            service.applySettings(appSettings, affected);
+        if (appSettings && service != null) service.refreshAll();
         context.sendBroadcast(new android.content.Intent(context.getPackageName() + ".UPDATED").setPackage(context.getPackageName()));
     }
 }
