@@ -11,7 +11,7 @@ final class ConversationBackup {
     /** Per-conversation import ceiling; MAX_BYTES bounds the total, so unlimited histories stay importable. */
     static final int MAX_MESSAGES_PER_CONVERSATION = 100_000;
     static final int APP_SETTINGS = 1, CONVERSATION_SETTINGS = 2, MESSAGES = 4, ALL = 7;
-    private static final int MAGIC = 0x4c4e4542, VERSION = 20;
+    private static final int MAGIC = 0x4c4e4542, VERSION = 21;
     /** The highest sort order of Conversations: latest, oldest, name ascending, and name descending. */
     static final int MAX_CONVERSATION_SORT = 3;
     static final class Data {
@@ -58,6 +58,9 @@ final class ConversationBackup {
         boolean allowScreenshots = true, screenshotHint = true;
         /** Whether the backup has the call, sticker image, sort, and screenshot settings above. */
         boolean hasCallStickerSortScreenshot = true;
+        /** How the call screen's buttons work; since v21. */
+        String callGesture = CallRules.DEFAULT_GESTURE;
+        boolean hasCallGesture = true;
         boolean process = true, replace, configureAction = true, openLineAction = true;
         final List<Entry> entries = new ArrayList<>();
     }
@@ -122,6 +125,7 @@ final class ConversationBackup {
         out.writeBoolean(data.stickerImages);
         out.writeInt(data.conversationSort); out.writeBoolean(data.oldestMessageFirst);
         out.writeBoolean(data.allowScreenshots); out.writeBoolean(data.screenshotHint);
+        writeText(out, data.callGesture, 8);
         out.flush();
         if (bytes.size() > MAX_BYTES) throw new IOException("Backup too large");
         byte[] result = bytes.toByteArray();
@@ -241,6 +245,11 @@ final class ConversationBackup {
             data.oldestMessageFirst = readBoolean(in);
             data.allowScreenshots = readBoolean(in); data.screenshotHint = readBoolean(in);
         }
+        data.hasCallGesture = version >= 21;
+        if (data.hasCallGesture) {
+            data.callGesture = readText(in, 8);
+            if (!CallRules.validGesture(data.callGesture).equals(data.callGesture)) throw new IOException("Invalid call button gesture");
+        }
         if (in.read() != -1) throw new IOException("Unexpected backup content");
         return data;
     }
@@ -294,6 +303,7 @@ final class ConversationBackup {
             selected.conversationSort = source.conversationSort; selected.oldestMessageFirst = source.oldestMessageFirst;
             selected.allowScreenshots = source.allowScreenshots; selected.screenshotHint = source.screenshotHint;
             selected.hasCallStickerSortScreenshot = source.hasCallStickerSortScreenshot;
+            selected.callGesture = source.callGesture; selected.hasCallGesture = source.hasCallGesture;
         }
         if ((selected.sections & (CONVERSATION_SETTINGS | MESSAGES)) != 0) for (Entry original : source.entries) {
             MessageBuffer.Chat chat = original.chat;

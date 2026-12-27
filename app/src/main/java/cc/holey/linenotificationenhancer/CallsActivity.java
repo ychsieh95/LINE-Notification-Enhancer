@@ -1,14 +1,16 @@
 package cc.holey.linenotificationenhancer;
 
 import android.app.AlertDialog;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.function.Consumer;
 
-/** Call pop-ups for LINE calls that LINE itself cannot pop up, with the lock screen style and button order. */
+/** Call pop-ups for LINE calls that LINE itself cannot pop up, with the lock screen style, answer gesture, and button order. */
 public final class CallsActivity extends InformationActivity {
     private boolean shown;
 
@@ -38,17 +40,14 @@ public final class CallsActivity extends InformationActivity {
         // The lock screen choice comes first: Full screen decides where the button order applies.
         LinearLayout lock = group(parent, R.string.call_lock_screen);
         lock.setPadding(dp(12), dp(12), dp(12), dp(12));
-        LinearLayout choices = Ui.horizontal(this);
-        choices.setGravity(Gravity.TOP);
         boolean full = CallAlerts.fullScreenChosen(this);
-        Ui.SelectableTile notification = lockChoice(R.id.call_lock_notification_option, R.drawable.ic_notifications,
-            R.string.call_lock_notification, !full, CallAlerts.LOCK_NOTIFICATION);
-        Ui.SelectableTile screen = lockChoice(R.id.call_lock_full_screen_option, R.drawable.ic_line_call_answer,
-            R.string.call_lock_full_screen, full, CallAlerts.LOCK_FULL_SCREEN);
-        choices.addView(screen, new LinearLayout.LayoutParams(0, -1, 1));
-        LinearLayout.LayoutParams notificationLayout = new LinearLayout.LayoutParams(0, -1, 1); notificationLayout.setMarginStart(dp(12));
-        choices.addView(notification, notificationLayout);
-        lock.addView(choices, Ui.fill());
+        Ui.SelectableTile notification = choice(R.id.call_lock_notification_option, R.drawable.ic_notifications,
+            R.string.call_lock_notification, !full,
+            edit -> edit.putString(CallAlerts.LOCK_SCREEN_PREF, CallAlerts.LOCK_NOTIFICATION));
+        Ui.SelectableTile screen = choice(R.id.call_lock_full_screen_option, R.drawable.ic_line_call_answer,
+            R.string.call_lock_full_screen, full,
+            edit -> edit.putString(CallAlerts.LOCK_SCREEN_PREF, CallAlerts.LOCK_FULL_SCREEN));
+        lock.addView(tiles(screen, notification), Ui.fill());
         android.content.Intent permission = CallAlerts.fullScreenSettings(this);
         if (permission != null) {
             LinearLayout hint = Banners.warning(this, R.string.call_full_screen_title);
@@ -58,12 +57,29 @@ public final class CallsActivity extends InformationActivity {
             lock.addView(hint, layout);
         }
 
+        // Android draws the pop-up's buttons, which can only be tapped, so this needs the call screen.
+        if (full) {
+            LinearLayout gesture = group(parent, R.string.call_answer_gesture);
+            gesture.setPadding(dp(12), dp(12), dp(12), dp(12));
+            String chosen = CallAlerts.gesture(this);
+            gesture.addView(tiles(
+                gesture(R.id.call_answer_swipe_option, R.drawable.ic_arrow_up, R.string.call_answer_swipe, CallRules.GESTURE_UP, chosen),
+                gesture(R.id.call_answer_center_option, R.drawable.ic_swipe_center, R.string.call_answer_center, CallRules.GESTURE_CENTER, chosen),
+                gesture(R.id.call_answer_tap_option, R.drawable.ic_touch_hold, R.string.call_answer_tap, CallRules.GESTURE_TAP, chosen)), Ui.fill());
+            TextView note = Ui.text(this, getText(R.string.call_answer_gesture_note), Ui.Type.BODY_SMALL, MUTED);
+            note.setPadding(dp(6), dp(12), dp(6), dp(4));
+            gesture.addView(note, Ui.fill());
+        }
+
         LinearLayout order = group(parent, R.string.call_button_order);
         LinearLayout row = Ui.horizontal(this);
         row.setId(R.id.call_button_order);
-        row.setPadding(dp(14), dp(16), dp(16), dp(16));
+        row.setPadding(dp(14), dp(8), dp(16), dp(4));
         String current = CallAlerts.buttonOrder(this);
-        row.addView(preview(current), Ui.weight(1));
+        LinearLayout buttons = preview(current);
+        buttons.setMotionEventSplittingEnabled(false); // One button at a time.
+        buttons.setClipChildren(false); row.setClipChildren(false); row.setClipToPadding(false); // For the lifted button's shadow.
+        row.addView(buttons, Ui.weight(1));
         row.addView(Ui.icon(this, R.drawable.ic_arrow_forward, MUTED), Ui.size(this, 20, 20));
         Ui.pressable(row, 0);
         row.setFocusable(true);
@@ -71,9 +87,38 @@ public final class CallsActivity extends InformationActivity {
         Ui.announceAs(row, android.widget.Button.class);
         row.setOnClickListener(view -> chooseOrder());
         order.addView(row, Ui.fill());
+        // Screen readers and keyboards use the row, whose list offers every order without dragging.
+        java.util.List<View> cells = new java.util.ArrayList<>();
+        for (int i = 0; i < buttons.getChildCount(); i++) {
+            buttons.getChildAt(i).setPadding(0, dp(8), 0, dp(8));
+            cells.add(buttons.getChildAt(i));
+        }
+        ReorderableList.attachSideways(this, cells, row::performClick, (from, to) -> {
+            AppState.prefs(this).edit().putString(CallAlerts.BUTTON_ORDER_PREF, CallRules.move(current, from, to)).apply();
+            rebuild();
+        });
+        TextView hint = Ui.text(this, getText(R.string.call_button_order_drag), Ui.Type.BODY_SMALL, MUTED);
+        hint.setPadding(dp(18), 0, dp(18), dp(16));
+        order.addView(hint, Ui.fill());
     }
 
-    private Ui.SelectableTile lockChoice(int id, int icon, int label, boolean checked, String value) {
+    /** Choices side by side, equally wide and tall. */
+    private LinearLayout tiles(View... options) {
+        LinearLayout choices = Ui.horizontal(this);
+        choices.setGravity(Gravity.TOP);
+        for (int i = 0; i < options.length; i++) {
+            LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, -1, 1);
+            if (i > 0) layout.setMarginStart(dp(options.length > 2 ? 8 : 12));
+            choices.addView(options[i], layout);
+        }
+        return choices;
+    }
+
+    private Ui.SelectableTile gesture(int id, int icon, int label, String gesture, String chosen) {
+        return choice(id, icon, label, gesture.equals(chosen), edit -> edit.putString(CallAlerts.GESTURE_PREF, gesture));
+    }
+
+    private Ui.SelectableTile choice(int id, int icon, int label, boolean checked, Consumer<SharedPreferences.Editor> save) {
         LinearLayout content = Ui.vertical(this);
         content.setGravity(Gravity.CENTER_HORIZONTAL);
         content.setPadding(dp(12), dp(18), dp(12), dp(16));
@@ -87,7 +132,8 @@ public final class CallsActivity extends InformationActivity {
         tile.setChecked(checked);
         tile.setContentDescription(getText(label));
         tile.setOnClickListener(view -> {
-            AppState.prefs(this).edit().putString(CallAlerts.LOCK_SCREEN_PREF, value).apply();
+            SharedPreferences.Editor edit = AppState.prefs(this).edit();
+            save.accept(edit); edit.apply();
             rebuild();
         });
         return tile;

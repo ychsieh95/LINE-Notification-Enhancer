@@ -25,6 +25,7 @@ public final class ConversationBackupTest {
         data.swipeRight = RowGestures.ACTIONS; data.swipeLeft = RowGestures.NONE; data.longPress = RowGestures.ACTIONS;
         data.shortButtons = true; data.deleteUndo = true;
         data.callPopups = true; data.callFullScreen = false; data.callButtonOrder = "AID"; data.stickerImages = true;
+        data.callGesture = CallRules.GESTURE_CENTER;
         data.conversationSort = 2; data.oldestMessageFirst = false; data.allowScreenshots = false; data.screenshotHint = false;
         MessageBuffer.Chat chat = new MessageBuffer.Chat("a".repeat(64), "測試聊天室 🐱", true);
         chat.messages.add(new MessageBuffer.Message("小明", "你好\n<>&\u0000🐱", NOW));
@@ -70,7 +71,13 @@ public final class ConversationBackupTest {
         checkCallStickerSortScreenshot(decoded);
         // Six switches, the sort order, and the call button order with its length.
         int addedBytes = 6 + 4 + 4 + data.callButtonOrder.length();
-        byte[] v19 = Arrays.copyOf(bytes, bytes.length - addedBytes); v19[7] = 19;
+        byte[] v20 = Arrays.copyOf(bytes, bytes.length - 4 - data.callGesture.length()); v20[7] = 20;
+        ConversationBackup.Data older = ConversationBackup.decode(v20);
+        checkCallStickerSortScreenshot(older);
+        assert decoded.hasCallGesture && decoded.callGesture.equals("center") && !older.hasCallGesture && older.callGesture.equals("up")
+            && !ConversationBackup.select(older, ConversationBackup.APP_SETTINGS).hasCallGesture
+            : "The call button gesture round-trips in v21, and v20 files leave it unchanged";
+        byte[] v19 = Arrays.copyOf(v20, v20.length - addedBytes); v19[7] = 19;
         ConversationBackup.Data before = ConversationBackup.decode(v19);
         assert !before.hasCallStickerSortScreenshot && before.entries.get(0).hidden && !before.callPopups && !before.stickerImages
             && !ConversationBackup.select(before, ConversationBackup.APP_SETTINGS).hasCallStickerSortScreenshot
@@ -146,6 +153,7 @@ public final class ConversationBackupTest {
             ConversationBackup.Data scoped = ConversationBackup.select(data, mask);
             ConversationBackup.Data roundTrip = ConversationBackup.decode(ConversationBackup.encode(scoped));
             assert roundTrip.sections == mask;
+            assert roundTrip.callGesture.equals((mask & ConversationBackup.APP_SETTINGS) != 0 ? "center" : "up") : "Call button gesture follows the app settings section";
             if ((mask & ConversationBackup.APP_SETTINGS) != 0) checkCallStickerSortScreenshot(roundTrip);
             else assert !roundTrip.callPopups && roundTrip.callFullScreen && !roundTrip.stickerImages && roundTrip.allowScreenshots : "Unselected settings leaked";
             if ((mask & ConversationBackup.APP_SETTINGS) != 0) assert roundTrip.language.equals("zh-TW") && !roundTrip.process && roundTrip.theme.equals("dark") && roundTrip.color.equals("blue") && roundTrip.notificationLayout.equals("aligned") && roundTrip.customLayoutStyle.equals("inbox") && !roundTrip.configureAction && !roundTrip.openLineAction && roundTrip.appIcon == 3 && roundTrip.appIconColor.equals("blue") && roundTrip.previewAutoClearMs == 7 * AutoClear.DAY && roundTrip.notificationAutoClearMs == 30 * AutoClear.DAY && roundTrip.localPreviewStorage && roundTrip.duplicateMessageWindowMs == 73 && roundTrip.messageLimit == 250 && roundTrip.dateTimeFormat.equals(TimestampStyles.ISO) && roundTrip.modeIconStyle.equals(ModeIconStyles.EYE) && roundTrip.modeIconPosition.equals(ModeIconPositions.BEFORE_NAME) && roundTrip.modeMenuMotion.equals(ModeMenuMotions.STAY);
@@ -170,7 +178,7 @@ public final class ConversationBackupTest {
         byte[] badSections = bytes.clone(); Arrays.fill(badSections, 8, 12, (byte) 0); rejects(badSections);
         badSections[11] = 8; rejects(badSections);
         for (int i = 0; i < bytes.length; i++) rejects(Arrays.copyOf(bytes, i));
-        byte[] unknownVersion = bytes.clone(); unknownVersion[7] = 21; rejects(unknownVersion);
+        byte[] unknownVersion = bytes.clone(); unknownVersion[7] = 22; rejects(unknownVersion);
         byte[] badPin = v17.clone(); badPin[badPin.length - 1] = 2; rejects(badPin);
         byte[] badGesture = v18.clone(); badGesture[badGesture.length - data.entries.size() - 3] = 'x'; rejects(badGesture);
         byte[] badPremute = v18.clone(); badPremute[badPremute.length - 1] = 5; rejects(badPremute);
@@ -182,8 +190,10 @@ public final class ConversationBackupTest {
         byte[] invalidUtf8 = bytes.clone(); invalidUtf8[16] = (byte) 0xff; rejects(invalidUtf8);
         byte[] badLength = bytes.clone(); Arrays.fill(badLength, 12, 16, (byte) 0xff); rejects(badLength);
         byte[] badBoolean = bytes.clone(); badBoolean[21] = 2; rejects(badBoolean);
-        byte[] badScreenshot = bytes.clone(); badScreenshot[badScreenshot.length - 1] = 2; rejects(badScreenshot);
+        byte[] badSwipe = bytes.clone(); badSwipe[badSwipe.length - 1] = 2; rejects(badSwipe);
+        byte[] badScreenshot = v20.clone(); badScreenshot[badScreenshot.length - 1] = 2; rejects(badScreenshot);
         data.callButtonOrder = "AAA"; rejectsEncode(data); data.callButtonOrder = "AID";
+        data.callGesture = "spin"; rejectsEncode(data); data.callGesture = CallRules.GESTURE_CENTER;
         data.conversationSort = -1; rejectsEncode(data);
         data.conversationSort = ConversationBackup.MAX_CONVERSATION_SORT + 1; rejectsEncode(data); data.conversationSort = 2;
         entry.mode = 99; rejectsEncode(data); entry.mode = 1;
@@ -255,7 +265,7 @@ public final class ConversationBackupTest {
         assert fresh.snapshot(NOW, AutoClear.DAY).size() == 1 && fresh.snapshot(NOW, AutoClear.DAY).get(0).messages.size() == 1;
         ConversationBackup.mergeMessages(decoded, fresh, NOW + AutoClear.DAY, AutoClear.DAY);
         assert fresh.snapshot(NOW + AutoClear.DAY, AutoClear.DAY).isEmpty() : "Expired backups do not resurrect messages";
-        System.out.println("PASS: scoped backups, optional previews, theme/color/layout/action/icon/auto-clear/storage/duplicate-window/message-limit/date-time-format/mode-icon/card-motion/button-order choices, pins, hidden conversations, swipe and long press actions, call/sticker-image/sort/screenshot settings, v1-v19 compatibility, Unicode, settings, empty configured conversations, truncation, version, size, UTF-8, lengths, duplicates, expiry");
+        System.out.println("PASS: scoped backups, optional previews, theme/color/layout/action/icon/auto-clear/storage/duplicate-window/message-limit/date-time-format/mode-icon/card-motion/button-order choices, pins, hidden conversations, swipe and long press actions, call/sticker-image/sort/screenshot settings, v1-v20 compatibility, Unicode, settings, empty configured conversations, truncation, version, size, UTF-8, lengths, duplicates, expiry");
     }
     private static void checkCallStickerSortScreenshot(ConversationBackup.Data data) {
         assert data.hasCallStickerSortScreenshot && data.callPopups && !data.callFullScreen && data.callButtonOrder.equals("AID")

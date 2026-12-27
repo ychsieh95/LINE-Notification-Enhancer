@@ -54,6 +54,13 @@ final class CallRules {
         return DEFAULT_ORDER;
     }
 
+    /** {@code order} with the button at place {@code from} moved to place {@code to}. */
+    static String move(String order, int from, int to) {
+        StringBuilder moved = new StringBuilder(validOrder(order));
+        char button = moved.charAt(from);
+        return moved.deleteCharAt(from).insert(to, button).toString();
+    }
+
     /** The roles of {@code order}, left to right. */
     static int[] roles(String order) {
         String valid = validOrder(order);
@@ -90,6 +97,40 @@ final class CallRules {
         if (answerIntent == declineIntent) return ROLE_OTHER;
         return answerIntent ? ROLE_ANSWER : ROLE_DECLINE;
     }
+
+    /** How the call screen's buttons work: a tap, a swipe up, or a swipe to a circle in the center. */
+    static final String GESTURE_TAP = "tap", GESTURE_UP = "up", GESTURE_CENTER = "center";
+    static final String DEFAULT_GESTURE = GESTURE_UP;
+
+    static String validGesture(String gesture) {
+        return GESTURE_TAP.equals(gesture) || GESTURE_CENTER.equals(gesture) ? gesture : DEFAULT_GESTURE;
+    }
+
+    /** How far up a full swipe up is. */
+    static final int SWIPE_UP_DP = 120;
+    /**
+     * How much of a full swipe a call button must cover before letting go counts, and how much of it a
+     * tapped button hops to show the way.
+     */
+    static final float SWIPE_NEEDED = 0.7f, SWIPE_HOP = 0.16f;
+
+    /** Whether Answer or Decline sits left of the center when swiped there: the chosen order without Ignore. */
+    static boolean leftOfCenter(int role, String order) {
+        return role == ROLE_ANSWER ? position(ROLE_ANSWER, order) < position(ROLE_DECLINE, order)
+            : position(ROLE_DECLINE, order) < position(ROLE_ANSWER, order);
+    }
+
+    /**
+     * How far along the straight way ({@code toX}, {@code toY}) of a full swipe a finger that moved
+     * ({@code x}, {@code y}) has brought a button: 0 at its place, 1 at the end. Moving away stays 0.
+     */
+    static float swipeProgress(float x, float y, float toX, float toY) {
+        float length = toX * toX + toY * toY;
+        return length == 0 ? 0 : Math.max(0, Math.min(1, (x * toX + y * toY) / length));
+    }
+
+    /** Whether letting go here uses the button; sliding back first cancels. */
+    static boolean swiped(float progress) { return progress >= SWIPE_NEEDED; }
 
     static int lineActions(int available) {
         return Math.max(0, Math.min(available, MAX_LINE_ACTIONS));

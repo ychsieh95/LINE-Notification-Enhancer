@@ -766,11 +766,52 @@ public final class NavigationPresentationTest extends Instrumentation {
                 check(((Checkable) page.findViewById(R.id.call_lock_notification_option)).isChecked()
                     != ((Checkable) page.findViewById(R.id.call_lock_full_screen_option)).isChecked(), "Lock screen choice is ambiguous");
                 check(page.findViewById(R.id.call_button_order) != null, "Button order missing");
+                boolean full = CallAlerts.fullScreenChosen(page);
+                int[] gestures = {R.id.call_answer_tap_option, R.id.call_answer_swipe_option, R.id.call_answer_center_option};
+                String[] values = {CallRules.GESTURE_TAP, CallRules.GESTURE_UP, CallRules.GESTURE_CENTER};
+                for (int i = 0; i < gestures.length; i++) {
+                    View option = page.findViewById(gestures[i]);
+                    check((option != null) == full, "Button gestures must follow the full-screen call screen");
+                    if (full) check(((Checkable) option).isChecked() == values[i].equals(CallAlerts.gesture(page)), "Button gesture does not show the saved choice");
+                }
             });
+            String originalOrder = prefs.getString(CallAlerts.BUTTON_ORDER_PREF, null), before = CallAlerts.buttonOrder(page);
+            try {
+                dragCallButton(page, 0, 0, 1);
+                check(CallAlerts.buttonOrder(page).equals(before), "Moving a call button up or down must not reorder it");
+                dragCallButton(page, 0, 2, 0);
+                check(CallAlerts.buttonOrder(page).equals(CallRules.move(before, 0, 2)), "Dragging the first call button to the end did not save the order");
+                dragCallButton(page, 2, -2, 0);
+                check(CallAlerts.buttonOrder(page).equals(before), "Dragging the last call button to the start did not save the order");
+            } finally {
+                if (originalOrder != null) prefs.edit().putString(CallAlerts.BUTTON_ORDER_PREF, originalOrder).commit();
+                else prefs.edit().remove(CallAlerts.BUTTON_ORDER_PREF).commit();
+            }
         } finally {
             if (hadCalls) prefs.edit().putBoolean(CallAlerts.PREF, original).commit();
             else prefs.edit().remove(CallAlerts.PREF).commit();
         }
+    }
+
+    /** Drags a button of the Button order row by its own width and height, times {@code right} and {@code below}. */
+    private void dragCallButton(Activity page, int place, int right, int below) {
+        runOnMainSync(() -> {
+            View cell = ((ViewGroup) ((ViewGroup) page.findViewById(R.id.call_button_order)).getChildAt(0)).getChildAt(place);
+            check(cell.getWidth() > 0, "Call buttons are not laid out");
+            int[] at = new int[2];
+            cell.getLocationOnScreen(at);
+            long down = android.os.SystemClock.uptimeMillis();
+            for (int step = 0; step <= 9; step++) {
+                int action = step == 0 ? android.view.MotionEvent.ACTION_DOWN : step == 9 ? android.view.MotionEvent.ACTION_UP : android.view.MotionEvent.ACTION_MOVE;
+                float part = Math.min(step, 8) / 8f;
+                android.view.MotionEvent event = android.view.MotionEvent.obtain(down, down + step * 16L, action,
+                    at[0] + cell.getWidth() * (0.5f + right * part), at[1] + cell.getHeight() * (0.5f + below * part), 0);
+                event.offsetLocation(-at[0], -at[1]);
+                cell.dispatchTouchEvent(event);
+                event.recycle();
+            }
+        });
+        waitForIdleSync();
     }
 
     private void checkConversationListPage(Activity page) {
@@ -978,7 +1019,7 @@ public final class NavigationPresentationTest extends Instrumentation {
                 data.sections = ConversationBackup.APP_SETTINGS; data.language = "zh-TW"; data.color = "blue";
                 data.notificationLayout = "aligned";
                 data.customLayoutStyle = "inbox";
-                data.callPopups = true; data.callFullScreen = false; data.callButtonOrder = "AID"; data.stickerImages = true;
+                data.callPopups = true; data.callFullScreen = false; data.callButtonOrder = "AID"; data.stickerImages = true; data.callGesture = "center";
                 data.conversationSort = 2; data.oldestMessageFirst = false; data.allowScreenshots = false; data.screenshotHint = false;
                 ConversationBackup.Entry entry = new ConversationBackup.Entry(new MessageBuffer.Chat(id, "Backup scope test", false));
                 entry.configured = true; entry.mode = 1; data.entries.add(entry);
@@ -987,17 +1028,20 @@ public final class NavigationPresentationTest extends Instrumentation {
                     && prefs.getString("notification_layout", "").equals("aligned")
                     && prefs.getString("custom_layout_style", "").equals("inbox"), "App settings were not imported");
                 check(prefs.getInt("mode:" + id, -1) == 2, "App-only import overwrote conversation settings");
+                check(CallAlerts.gesture(isolated).equals("center"), "Call button gesture was not imported");
                 check(CallAlerts.enabled(isolated) && !CallAlerts.fullScreenChosen(isolated) && CallAlerts.buttonOrder(isolated).equals("AID")
                     && StickerImages.enabled(isolated) && prefs.getInt(MainActivity.SORT_KEY, 0) == 2
                     && prefs.getInt(MainActivity.MESSAGE_SORT_KEY, 1) == 0 && !prefs.getBoolean(ScreenshotSettings.KEY, true)
                     && !prefs.getBoolean(ScreenshotSettings.HINT_KEY, true), "Call, sticker image, sort, or screenshot settings were not imported");
                 ConversationBackup.Data saved = BackupStorage.snapshot(isolated, ConversationBackup.APP_SETTINGS);
+                check(saved.callGesture.equals("center"), "Call button gesture was not exported");
                 check(saved.callPopups && !saved.callFullScreen && saved.callButtonOrder.equals("AID") && saved.stickerImages
                     && saved.conversationSort == 2 && !saved.oldestMessageFirst && !saved.allowScreenshots && !saved.screenshotHint,
                     "Call, sticker image, sort, or screenshot settings were not exported");
+                data.hasCallGesture = false; data.callGesture = "tap";
                 data.hasCallStickerSortScreenshot = false; data.callPopups = false; data.stickerImages = false; data.allowScreenshots = true;
                 BackupStorage.merge(isolated, data);
-                check(CallAlerts.enabled(isolated) && StickerImages.enabled(isolated) && !prefs.getBoolean(ScreenshotSettings.KEY, true),
+                check(CallAlerts.gesture(isolated).equals("center") && CallAlerts.enabled(isolated) && StickerImages.enabled(isolated) && !prefs.getBoolean(ScreenshotSettings.KEY, true),
                     "An older backup overwrote settings it does not have");
                 data.sections = ConversationBackup.CONVERSATION_SETTINGS;
                 data.language = "en-US"; data.color = "yellow"; data.process = false; data.replace = true;

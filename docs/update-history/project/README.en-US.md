@@ -4,6 +4,16 @@
 
 This file records repository, tooling, documentation-maintenance, test-infrastructure, and coding-agent changes that do not belong in the update history bundled with the app. Use the same version groups and English-title ordering rules as the app history, keep this file aligned with README.zh-TW.md, and do not bundle either project-history file into the APK.
 
+## 1.2.11 (2026-12-28)
+
+### 1.2.11 production release
+
+Prepared the 1.2.11 production release with version code 32 and the 2026-12-28 release date, which adds swiping and dragging to the LINE call buttons and keeps the buttons visible on short screens and in landscape. Updated the bilingual release documentation and the README current release, and archived the signed Play upload bundle, R8 mapping, lint results, and verification records in releases/version-32 (1.2.11). All earlier release archives and the 1.2.4 screenshots are unchanged.
+
+### Call screen gesture tests
+
+The call device test now touches the real call screen buttons in all three modes. It checks that a tap, a short drag, a drag in another direction, and a cancelled swipe do nothing with Swipe up and Swipe to center, and that a full swipe or a screen reader click uses the button once. It also checks that no button is cut off and that the sides follow the button order. Previews show Swipe up; add `-e gesture center` or `-e gesture tap` for the other choices. Local tests cover the swipe rules and backup format v21, and the navigation test covers the new choice on LINE calls, its import and export, and dragging the call buttons into a new order. The call device test also runs on Android 11 and earlier again, where it stopped at a class that only Android 12 and later have.
+
 ## 1.2.10 (2026-12-26)
 
 ### 1.2.10 production release

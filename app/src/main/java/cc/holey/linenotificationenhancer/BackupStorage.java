@@ -32,7 +32,7 @@ final class BackupStorage {
         data.shortButtons = prefs.getBoolean(RowGestures.SHORT_BUTTONS_KEY, false);
         data.deleteUndo = prefs.getBoolean(RowGestures.DELETE_UNDO_KEY, RowGestures.DELETE_UNDO_DEFAULT);
         data.callPopups = CallAlerts.enabled(context); data.callFullScreen = CallAlerts.fullScreenChosen(context);
-        data.callButtonOrder = CallAlerts.buttonOrder(context);
+        data.callButtonOrder = CallAlerts.buttonOrder(context); data.callGesture = CallAlerts.gesture(context);
         data.stickerImages = StickerImages.enabled(context);
         int sort = prefs.getInt(MainActivity.SORT_KEY, 0);
         data.conversationSort = sort < 0 || sort > ConversationBackup.MAX_CONVERSATION_SORT ? 0 : sort;
@@ -86,6 +86,7 @@ final class BackupStorage {
             .putInt(MainActivity.SORT_KEY, data.conversationSort)
             .putInt(MainActivity.MESSAGE_SORT_KEY, data.oldestMessageFirst ? 1 : 0)
             .putBoolean(ScreenshotSettings.KEY, data.allowScreenshots).putBoolean(ScreenshotSettings.HINT_KEY, data.screenshotHint);
+        if (appSettings && data.hasCallGesture) edit.putString(CallAlerts.GESTURE_PREF, data.callGesture);
         if (appSettings && data.color != null) edit.putString("color", data.color);
         if (appSettings && data.theme != null) edit.putString("theme", data.theme);
         if (appSettings && data.notificationLayout != null)

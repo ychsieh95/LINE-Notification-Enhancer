@@ -6,6 +6,22 @@ This file supplies the app’s English timeline and contains only changes that a
 
 Use `## VERSION (YYYY-MM-DD)` for release groups, newest release first (one group per version), for example `## alpha 1.1 (2026-10-31)`. Use `### Change title` for cards, followed by plain-text paragraphs. Blank lines separate paragraphs; other Markdown formatting is not rendered. Sort change titles alphabetically in English within each version, and mirror that order in README.zh-TW.md. Keep versions, release dates, and changes consistent across languages. Unsupported app languages use English. Dates appear only in version release headings, not in individual change titles. The installed version entry must match version.properties. A single upcoming version may appear first with `Unreleased` instead of a release date. Release files are archived separately from later local development builds.
 
+## 1.2.11 (2026-12-28)
+
+### Drag to change the call button order
+
+Under Button order on LINE calls, you can now drag Decline, Ignore, or Answer left or right to move it. Tap to choose from the list of all six orders as before.
+
+### Swipe to answer, decline, or ignore LINE calls
+
+Answer, Decline, and Ignore on the full-screen call screen are now swiped up by default instead of tapped. To change this, open LINE calls in Control center and select Swipe up, Swipe to center, or Tap under Button gesture. With either swipe, an accidental touch does nothing, and sliding back before letting go cancels.
+
+With Swipe up, drag Answer, Decline, or Ignore up and let go. With Swipe to center, drag a button to the circle in the middle and let go once the circle lights up. Answer and Decline swipe in from the sides that Button order gives them, and Ignore swipes up from below.
+
+To keep tapping the buttons as before, select Tap. The buttons on the call pop-up are always tapped, and screen readers activate the buttons without a swipe. App settings backups include this choice, so earlier versions of the app cannot read new backups.
+
+On a short screen, the caller’s picture on the full-screen call screen now shrinks, or is left out, so the buttons stay visible. In landscape, the caller and the buttons are side by side.
+
 ## 1.2.10 (2026-12-26)
 
 ### Accessible notification controls

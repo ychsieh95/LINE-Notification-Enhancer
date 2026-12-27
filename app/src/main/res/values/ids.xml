@@ -45,11 +45,15 @@
     <item name="arrange_view" type="id" />
     <item name="backup_include_previews" type="id" />
     <item name="backup_sections" type="id" />
+    <item name="call_answer_center_option" type="id" />
+    <item name="call_answer_swipe_option" type="id" />
+    <item name="call_answer_tap_option" type="id" />
     <item name="call_button_order" type="id" />
     <item name="call_lock_full_screen_option" type="id" />
     <item name="call_lock_notification_option" type="id" />
     <item name="call_popups_learn_more" type="id" />
     <item name="call_popups_switch" type="id" />
+    <item name="call_swipe_target" type="id" />
     <item name="category_tiles" type="id" />
     <item name="category_line_tiles" type="id" />
     <item name="clear_all_previews_row" type="id" />

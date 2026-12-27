@@ -45,6 +45,10 @@ final class CallAlerts {
         return CallRules.validOrder(AppState.prefs(c).getString(BUTTON_ORDER_PREF, CallRules.DEFAULT_ORDER));
     }
 
+    /** How the full-screen call screen's buttons work, one of {@link CallRules}' gestures; swiped up by default. */
+    static final String GESTURE_PREF = "call_button_gesture";
+    static String gesture(Context c) { return CallRules.validGesture(AppState.prefs(c).getString(GESTURE_PREF, null)); }
+
     static boolean fullScreenChosen(Context c) {
         return LOCK_FULL_SCREEN.equals(AppState.prefs(c).getString(LOCK_SCREEN_PREF, LOCK_FULL_SCREEN));
     }

@@ -50,6 +50,31 @@ public final class CallRulesTest {
         assert CallRules.position(CallRules.ROLE_ANSWER, "AID") < CallRules.position(CallRules.ROLE_IGNORE, "AID")
             && CallRules.position(CallRules.ROLE_IGNORE, "AID") < CallRules.position(CallRules.ROLE_DECLINE, "AID")
             : "Answer, Ignore, Decline";
+        for (String gesture : new String[] {CallRules.GESTURE_TAP, CallRules.GESTURE_UP, CallRules.GESTURE_CENTER})
+            assert CallRules.validGesture(gesture).equals(gesture) : "Known gestures are kept: " + gesture;
+        assert CallRules.move("DIA", 0, 2).equals("IAD") && CallRules.move("DIA", 2, 0).equals("ADI") && CallRules.move("DIA", 1, 2).equals("DAI")
+            : "A dragged button lands in its new place";
+        for (String order : CallRules.ORDERS) for (int from = 0; from < 3; from++) for (int to = 0; to < 3; to++) {
+            String moved = CallRules.move(order, from, to);
+            assert CallRules.validOrder(moved).equals(moved) && (from != to || moved.equals(order)) : "Every move is a known order: " + order;
+        }
+        assert CallRules.validGesture(null).equals(CallRules.GESTURE_UP) && CallRules.validGesture("spin").equals(CallRules.GESTURE_UP)
+            : "Swipe up is the default";
+        for (String order : CallRules.ORDERS) {
+            boolean answerLeft = CallRules.leftOfCenter(CallRules.ROLE_ANSWER, order), declineLeft = CallRules.leftOfCenter(CallRules.ROLE_DECLINE, order);
+            assert answerLeft != declineLeft : "One button on each side: " + order;
+            assert declineLeft == order.indexOf('D') < order.indexOf('A') : "The sides follow the order: " + order;
+        }
+        assert CallRules.swipeProgress(50, 0, 100, 0) == 0.5f && CallRules.swipeProgress(-50, 0, -100, 0) == 0.5f
+            : "Either side moves toward the center";
+        assert CallRules.swipeProgress(0, -50, 0, -100) == 0.5f : "A button moves up";
+        assert CallRules.swipeProgress(-50, 0, 100, 0) == 0 && CallRules.swipeProgress(0, 80, 100, 0) == 0
+            : "Moving away or across does nothing";
+        assert CallRules.swipeProgress(300, 0, 100, 0) == 1 : "The button stops at the end of the swipe";
+        assert CallRules.swipeProgress(10, 10, 0, 0) == 0 : "No way to go is no progress";
+        assert CallRules.swiped(CallRules.SWIPE_NEEDED) && CallRules.swiped(1) && !CallRules.swiped(0.6f) && !CallRules.swiped(0)
+            : "A swipe must cover most of the way";
+        assert CallRules.SWIPE_HOP < CallRules.SWIPE_NEEDED : "A hop is only a hint";
         System.out.println("CallRulesTest passed");
     }
 }
