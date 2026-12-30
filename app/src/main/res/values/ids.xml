@@ -186,6 +186,12 @@
     <item name="sticker_images_switch" type="id" />
     <item name="theme_dark" type="id" />
     <item name="theme_system" type="id" />
+    <item name="theme_preset_classic" type="id" />
+    <item name="theme_preset_technology" type="id" />
+    <item name="theme_preset_lovebirds" type="id" />
+    <item name="theme_lovebirds_artwork" type="id" />
+    <item name="theme_lovebirds_background" type="id" />
+    <item name="theme_menu_bird" type="id" />
     <item name="theme_white" type="id" />
     <item name="tile_appearance" type="id" />
     <item name="tile_backup" type="id" />

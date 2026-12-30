@@ -118,10 +118,12 @@ The tool refuses physical devices, always scopes device operations with `adb -s`
 | `themes` | Appearance: theme, accent, app icon, and language | `05-themes.png` |
 | `notification-layout` | Native and aligned notification layouts | `06-notification-layout.png` |
 | `app-icons` | App icon colors and previews | `07-app-icons.png` |
+| `theme-technology` | Conversation list in the Technology theme, dark | `08-theme-technology.png` |
+| `theme-lovebirds` | Appearance in the Lovebirds theme | `09-theme-lovebirds.png` |
 
 `--locale all` captures independent English (US) and Traditional Chinese (Taiwan) versions, writing every filename above under both `en-US/` and `zh-TW/` in the selected output directory. Use `--locale en-US` or `--locale zh-TW` to capture only one language into its locale subdirectory.
 
-For manual checks, the debug-only `ScreenshotDemoActivity` also accepts `--es theme dark` and `--es color blue`, `yellow`, or `gray` to show the fictional data in the dark theme or another accent color. `capture.sh` always uses the light theme and the default green accent. `--es scenario support-thanks` opens Support development and plays the lovebirds’ thank-you as if a contribution had just completed, without a purchase; it is for manual checks and is not captured. `--es scenario support-tiers` opens Support development with fictional prices for the four contribution amounts in builds from the build script; it is also only for manual checks.
+For manual checks, the debug-only `ScreenshotDemoActivity` also accepts `--es theme dark` and `--es color blue`, `yellow`, or `gray` to show the fictional data in the dark theme or another accent color. `capture.sh` uses the Classic theme, light, with the default green accent, except for `theme-technology` and `theme-lovebirds`, which provide the two phones in the Play Store themes panel. `--es scenario support-thanks` opens Support development and plays the lovebirds’ thank-you as if a contribution had just completed, without a purchase; it is for manual checks and is not captured. `--es scenario support-tiers` opens Support development with fictional prices for the four contribution amounts in builds from the build script; it is also only for manual checks.
 
 There is no `notifications` capture. The app implements enhanced Android system notifications, but it has no in-app notification page; inventing one would misrepresent the product.
 

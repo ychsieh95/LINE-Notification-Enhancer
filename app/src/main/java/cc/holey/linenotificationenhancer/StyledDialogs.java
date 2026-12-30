@@ -77,6 +77,14 @@ final class StyledDialogs {
      * under the navigation bar; wide screens get a centered card no wider than 560dp.
      */
     static AlertDialog present(Activity activity, View content, Runnable cancelled) {
+        return present(activity, content, cancelled, false);
+    }
+
+    static AlertDialog presentMenu(Activity activity, View content) {
+        return present(activity, content, null, true);
+    }
+
+    private static AlertDialog present(Activity activity, View content, Runnable cancelled, boolean menu) {
         boolean wide = Ui.wide(activity);
         ScrollView scroll = new ScrollView(activity);
         scroll.setId(R.id.sheet_scroll);
@@ -93,7 +101,7 @@ final class StyledDialogs {
         if (!wide) Ui.insets(scroll, (left, top, right, inset) ->
             content.setPadding(content.getPaddingLeft(), content.getPaddingTop(), content.getPaddingRight(), bottom + inset));
         AlertDialog dialog = new AlertDialog.Builder(activity).create();
-        dialog.setView(scroll, 0, 0, 0, 0);
+        dialog.setView(menu ? LovebirdsMenu.decorate(scroll) : scroll, 0, 0, 0, 0);
         if (cancelled != null) dialog.setOnCancelListener(ignored -> cancelled.run());
         // Set up the window before showing it, so its first layout already includes the navigation bar
         // inset; a wrap-content dialog window does not grow when its content gets taller afterwards.
@@ -215,7 +223,7 @@ final class StyledDialogs {
         // closes it unchanged, so the sheet needs no Cancel button.
         optionsLayout.bottomMargin = Ui.dp(activity, 8);
         content.addView(options, optionsLayout);
-        shown[0] = present(activity, content, null);
+        shown[0] = presentMenu(activity, content);
         return shown[0];
     }
 

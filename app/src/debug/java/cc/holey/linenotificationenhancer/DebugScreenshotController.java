@@ -9,15 +9,32 @@ final class DebugScreenshotController {
     private static String selected;
     private static String language = "zh-TW";
     private static String appearance = "white", accent = "green";
+    private static ThemePreset preset = ThemePreset.CLASSIC;
+    private static String birdScene = "perch";
+    private static String menuBird = "";
     private static final Set<String> deleted = new HashSet<>(), pins = new HashSet<>(), hides = new HashSet<>();
     static void activate(String scenario, String locale) { activate(scenario, locale, "white", "green"); }
     static void activate(String scenario, String locale, String theme, String color) {
-        selected = scenario; language = locale; appearance = theme; accent = color; deleted.clear(); pins.clear(); hides.clear(); modes.clear(); enabled.clear();
+        activate(scenario, locale, theme, color, ThemePreset.CLASSIC);
+    }
+    static void activate(String scenario, String locale, String theme, String color, ThemePreset themePreset) {
+        selected = scenario; language = locale; appearance = theme; accent = color; preset = themePreset;
+        birdScene = "perch";
+        menuBird = "";
+        deleted.clear(); pins.clear(); hides.clear(); modes.clear(); enabled.clear();
     }
     static String theme() { return appearance; }
     static String color() { return accent; }
+    static ThemePreset preset() { return preset; }
+    static void setPreset(ThemePreset value) { preset = value; }
+    static String birdScene() { return birdScene; }
+    static void setBirdScene(String scene) { birdScene = scene; }
+    static String menuBird() { return menuBird; }
+    static void setMenuBird(String bird) { menuBird = bird; }
     static void setLocale(String locale) { language = locale; }
-    static void deactivate() { selected = null; language = "zh-TW"; appearance = "white"; accent = "green"; deleted.clear(); pins.clear(); hides.clear(); modes.clear(); enabled.clear(); }
+    static void deactivate() {
+        activate(null, "zh-TW", "white", "green");
+    }
     static boolean active() { return selected != null; }
     static String scenario() { return selected; }
     static String locale() { return active() ? language : null; }
@@ -26,6 +43,7 @@ final class DebugScreenshotController {
             ? ("zh".equals(android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage())
                 ? "zh-TW" : "en-US") : language;
         if (!active()) return null;
+        if ("empty-conversations".equals(selected)) return List.of();
         List<MessageBuffer.Chat> conversations = DemoFixtures.conversations(locale);
         conversations.removeIf(chat -> deleted.contains(chat.id));
         return conversations;

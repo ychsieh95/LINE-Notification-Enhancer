@@ -22,7 +22,7 @@ Everything happens locally. The app has no ads or analytics. It goes online only
 - **Portable settings:** Export and import selected settings and, when you opt in, message previews.
 - **No online account:** The app never uploads notification content. Its only network uses are the optional sticker image download, which is off by default, and messages you choose to send from Report or suggest. Starting in version 1.2.2, Support development asks Google Play for its prices and checkout; every feature stays free.
 
-Browse the current [English emulator screenshots](docs/store-listing/screenshots/version-25%20(1.2.4)/app/en-US) or [Traditional Chinese emulator screenshots](docs/store-listing/screenshots/version-25%20(1.2.4)/app/zh-TW). They show the real app with fictional conversations. The [screenshot guide](docs/store-listing/screenshots/README.md) covers the capture workflow.
+Browse the current [English emulator screenshots](docs/store-listing/screenshots/version-33%20(1.2.12)/app/en-US) or [Traditional Chinese emulator screenshots](docs/store-listing/screenshots/version-33%20(1.2.12)/app/zh-TW). They show the real app with fictional conversations. The [screenshot guide](docs/store-listing/screenshots/README.md) covers the capture workflow.
 
 ## How it works
 
@@ -106,7 +106,7 @@ R8 writes `app/build/outputs/mapping/release/mapping.txt`, and AGP embeds the ma
 
 ### Current release
 
-The Play Store release is **1.2.11**, version code **32**, dated **2026-12-28**. `version.properties` supplies these values to both build paths. The app update history uses the same version and date.
+The production build prepared for Google Play is **1.2.12**, version code **33**, dated **2026-12-30**. `version.properties` supplies these values to both build paths. The app update history uses the same version and date.
 
 Use the Gradle release bundle for Play Store uploads. Build and check it with `gradle :app:bundleRelease :app:lintRelease`. Sign the AAB with the existing upload key before uploading. The standalone SDK script signs development APKs with a debug key; those APKs are for local verification. Keep the signed AAB and its matching R8 `mapping.txt` together, and keep signing credentials outside version control.
 
@@ -282,6 +282,8 @@ When someone sends a sticker, the enhanced notification first shows LINE’s tex
 4. Open **Control center → Notifications** and select the **Notification layout** row, which shows the current layout.
 5. Choose **Native conversation** (default) or **Custom aligned**. The selected layout is outlined and checked.
 6. For Custom aligned, choose **Standard text** (default), **Message list**, or **Bold sender names**.
+
+Starting in 1.2.12, **Control center → Appearance → App theme** adds **Technology** and **Lovebirds** alongside **Classic**, the default. Technology uses graphite and ice blue with a circuit-board background and outlined cards. Lovebirds uses cream, peach, and leaf green with rounded cards, and shows chibi illustrations of Caibi and Doubi in the picker and on the empty Conversations screen. They also fly or perch at random positions behind Conversations, chat previews, and settings, with front, side, and rear views. They sometimes land on the upper edge of an option menu or peek around a corner. When Android animations are off, the birds stay still. All three themes support System, Light, and Dark. The new theme choice stays on the device. The accent selector is available in Classic and remembers your selection when you switch themes.
 
 Native conversation uses Android MessagingStyle on Android 9 and later, with expanded text on Android 8. Custom aligned keeps message text aligned without a sender-avatar column. Android controls the final notification appearance. Bold sender names uses a custom view that preserves bold sender headings; Standard text and Message list use Android text templates, which can show them in regular weight on some devices.
 

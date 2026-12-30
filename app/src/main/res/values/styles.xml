@@ -47,4 +47,12 @@
         <item name="android:colorAccent">@color/accent_gray</item>
         <item name="android:colorControlActivated">@color/accent_gray</item>
     </style>
+    <style name="AccentTechnology" parent="">
+        <item name="android:colorAccent">@color/accent_technology</item>
+        <item name="android:colorControlActivated">@color/accent_technology</item>
+    </style>
+    <style name="AccentLovebirds" parent="">
+        <item name="android:colorAccent">@color/accent_lovebirds</item>
+        <item name="android:colorControlActivated">@color/accent_lovebirds</item>
+    </style>
 </resources>

@@ -9,7 +9,7 @@ import java.util.Set;
 /** Debug-only ADB and launcher entry point for deterministic screenshot scenarios. */
 public final class ScreenshotDemoActivity extends Activity {
     public static final String EXTRA_SCENARIO = "scenario";
-    private static final Set<String> SCENARIOS = Set.of("home", "conversations", "conversation-detail", "settings",
+    private static final Set<String> SCENARIOS = Set.of("home", "conversations", "empty-conversations", "conversation-detail", "settings",
         "themes", "notification-layout", "app-icons", "support-thanks", "support-tiers");
 
     @Override public void onCreate(Bundle state) {
@@ -32,7 +32,11 @@ public final class ScreenshotDemoActivity extends Activity {
         String theme = "dark".equals(getIntent().getStringExtra("theme")) ? "dark" : "white";
         String color = getIntent().getStringExtra("color");
         if (!Set.of("blue", "yellow", "gray").contains(color)) color = "green";
-        DebugScreenshotController.activate(scenario, locale, theme, color);
+        ThemePreset preset = ThemePreset.fromValue(getIntent().getStringExtra("preset"));
+        DebugScreenshotController.activate(scenario, locale, theme, color, preset);
+        if ("flight".equals(getIntent().getStringExtra("birds"))) DebugScreenshotController.setBirdScene("flight");
+        String menuBird = getIntent().getStringExtra("menu-bird");
+        if ("perch".equals(menuBird) || "peek".equals(menuBird)) DebugScreenshotController.setMenuBird(menuBird);
         Intent target;
         // Home is now the Control center: status, setup, and every settings category.
         if ("home".equals(scenario)) target = new Intent(this, ControlCenterActivity.class);

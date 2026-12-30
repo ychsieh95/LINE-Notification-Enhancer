@@ -25,6 +25,10 @@
     <string name="app_icon_organizer">通知整理</string>
     <string name="theme_intro">選擇主題、強調色、應用程式圖示與語言。</string>
     <string name="theme_mode">外觀模式</string>
+    <string name="theme_preset">應用程式主題</string>
+    <string name="theme_classic">經典</string>
+    <string name="theme_technology">科技</string>
+    <string name="theme_lovebirds">愛情鳥</string>
     <string name="accent_color">強調色</string>
     <string name="features">功能特色</string>
     <string name="view_features">查看功能詳情</string>

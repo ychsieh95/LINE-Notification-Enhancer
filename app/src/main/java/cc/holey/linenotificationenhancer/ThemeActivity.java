@@ -1,6 +1,7 @@
 package cc.holey.linenotificationenhancer;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -11,7 +12,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Appearance: theme mode, accent color, app icon, and language. */
+/** Appearance: visual preset, light/dark mode, Classic accent, app icon, and language. */
 public final class ThemeActivity extends InformationActivity {
     private boolean shown;
 
@@ -26,6 +27,8 @@ public final class ThemeActivity extends InformationActivity {
     }
 
     @Override protected void addSections(LinearLayout parent) {
+        ThemePreset current = ThemePreset.current(this);
+        addPresets(parent, current);
         LinearLayout mode = group(parent, R.string.theme_mode);
         mode.setPadding(dp(12), dp(12), dp(12), dp(12));
         LinearLayout modes = Ui.horizontal(this);
@@ -40,7 +43,7 @@ public final class ThemeActivity extends InformationActivity {
             LinearLayout content = Ui.vertical(this);
             content.setGravity(Gravity.CENTER_HORIZONTAL);
             content.setPadding(dp(10), dp(12), dp(10), dp(12));
-            content.addView(new Sketch(this, i), new LinearLayout.LayoutParams(dp(64), dp(104)));
+            content.addView(new Sketch(this, i, current), new LinearLayout.LayoutParams(dp(64), dp(104)));
             TextView name = Ui.text(this, getText(labels[i]), Ui.Type.LABEL, INK);
             name.setGravity(Gravity.CENTER); name.setPadding(0, dp(10), 0, 0);
             content.addView(name, Ui.fill());
@@ -55,6 +58,62 @@ public final class ThemeActivity extends InformationActivity {
         }
         mode.addView(modes, Ui.fill());
 
+        if (current == ThemePreset.CLASSIC) addAccents(parent);
+
+        LinearLayout icon = group(parent, R.string.app_icon);
+        LinearLayout row = Rows.link(icon, R.id.settings_app_icon, 0, getText(R.string.app_icon), getText(R.string.app_icon_intro),
+            () -> open(AppIconActivity.class));
+        ImageView appliedIcon = new ImageView(this);
+        appliedIcon.setImageResource(AppIconSettings.resource(AppIconSettings.appliedIcon(this), AppIconSettings.appliedColor(this)));
+        appliedIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams iconLayout = Ui.size(this, 48, 48); iconLayout.setMarginEnd(dp(14));
+        row.addView(appliedIcon, 0, iconLayout);
+
+        LinearLayout language = group(parent, R.string.language);
+        Rows.value(language, R.id.settings_language, R.drawable.ic_settings, getText(R.string.language),
+            LanguageSettings.labels(this)[LanguageSettings.selectedIndex(this)], () ->
+                choiceDialog(R.drawable.ic_settings, R.string.language, R.string.language_notice,
+                    LanguageSettings.labels(this), LanguageSettings.selectedIndex(this),
+                    index -> LanguageSettings.choose(this, index)));
+    }
+
+    private void addPresets(LinearLayout parent, ThemePreset current) {
+        LinearLayout presets = group(parent, R.string.theme_preset);
+        presets.setPadding(dp(12), dp(12), dp(12), dp(12));
+        LinearLayout tiles = Ui.horizontal(this);
+        tiles.setGravity(Gravity.TOP);
+        for (ThemePreset preset : ThemePreset.values()) {
+            LinearLayout content = Ui.vertical(this);
+            content.setGravity(Gravity.CENTER_HORIZONTAL);
+            content.setPadding(dp(5), dp(12), dp(5), dp(12));
+            View preview = preset == ThemePreset.LOVEBIRDS ? ThemePreset.birds(this)
+                : new Sketch(this, ColorSettings.dark(this) ? 2 : 1, preset);
+            content.addView(preview, Ui.size(this, preset == ThemePreset.LOVEBIRDS ? 68 : 40, 64));
+            TextView name = Ui.text(this, getText(preset.label), Ui.Type.CAPTION, INK);
+            name.setGravity(Gravity.CENTER);
+            name.setPadding(0, dp(8), 0, 0);
+            content.addView(name, Ui.fill());
+            Ui.SelectableTile tile = new Ui.SelectableTile(this, content, 18);
+            tile.setId(preset.id);
+            tile.setChecked(preset == current);
+            tile.setContentDescription(getText(preset.label));
+            tile.setOnClickListener(view -> {
+                if (preset == current) return;
+                if (ScreenshotDemo.active()) {
+                    ScreenshotDemo.setPreset(preset);
+                    restart();
+                } else {
+                    choose(ThemePreset.KEY, preset.value, current.value);
+                }
+            });
+            LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, -1, 1);
+            if (tiles.getChildCount() > 0) layout.setMarginStart(dp(8));
+            tiles.addView(tile, layout);
+        }
+        presets.addView(tiles, Ui.fill());
+    }
+
+    private void addAccents(LinearLayout parent) {
         LinearLayout accent = group(parent, R.string.accent_color);
         accent.setPadding(dp(12), dp(12), dp(12), dp(12));
         LinearLayout swatches = Ui.horizontal(this);
@@ -85,22 +144,6 @@ public final class ThemeActivity extends InformationActivity {
             swatches.addView(tile, layout);
         }
         accent.addView(swatches, Ui.fill());
-
-        LinearLayout icon = group(parent, R.string.app_icon);
-        LinearLayout row = Rows.link(icon, R.id.settings_app_icon, 0, getText(R.string.app_icon), getText(R.string.app_icon_intro),
-            () -> open(AppIconActivity.class));
-        ImageView current = new ImageView(this);
-        current.setImageResource(AppIconSettings.resource(AppIconSettings.appliedIcon(this), AppIconSettings.appliedColor(this)));
-        current.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams iconLayout = Ui.size(this, 48, 48); iconLayout.setMarginEnd(dp(14));
-        row.addView(current, 0, iconLayout);
-
-        LinearLayout language = group(parent, R.string.language);
-        Rows.value(language, R.id.settings_language, R.drawable.ic_settings, getText(R.string.language),
-            LanguageSettings.labels(this)[LanguageSettings.selectedIndex(this)], () ->
-                choiceDialog(R.drawable.ic_settings, R.string.language, R.string.language_notice,
-                    LanguageSettings.labels(this), LanguageSettings.selectedIndex(this),
-                    index -> LanguageSettings.choose(this, index)));
     }
 
     private void choose(String preference, String value, String current) {
@@ -115,9 +158,16 @@ public final class ThemeActivity extends InformationActivity {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF frame = new RectF(), bar = new RectF();
         private final Path clip = new Path(), half = new Path();
-        private final int kind, accent;
-        Sketch(Context c, int kind) {
-            super(c); this.kind = kind; this.accent = Ui.color(c, R.color.accent);
+        private final int kind;
+        private final ThemePreset preset;
+        private final PreviewColors light, dark;
+
+        Sketch(Context c, int kind, ThemePreset preset) {
+            super(c);
+            this.kind = kind;
+            this.preset = preset;
+            light = new PreviewColors(c, preset, false);
+            dark = new PreviewColors(c, preset, true);
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
         @Override protected void onDraw(Canvas canvas) {
@@ -137,20 +187,45 @@ public final class ThemeActivity extends InformationActivity {
             paint.setStyle(Paint.Style.FILL);
         }
         private void phone(Canvas canvas, float w, float h, boolean dark) {
-            paint.setColor(dark ? 0xff121514 : 0xfff3f6f3);
-            canvas.drawRect(0, 0, w, h, paint);
+            PreviewColors colors = dark ? this.dark : light;
+            if (colors.circuits != null) {
+                colors.circuits.setBounds(0, 0, (int) w, (int) h);
+                colors.circuits.draw(canvas);
+            } else {
+                paint.setColor(colors.page);
+                canvas.drawRect(0, 0, w, h, paint);
+            }
             float pad = w * 0.12f, line = h * 0.07f;
-            paint.setColor(dark ? 0xffe5ece8 : 0xff12211b);
+            paint.setColor(colors.ink);
             bar.set(pad, h * 0.12f, w * 0.62f, h * 0.12f + line);
             canvas.drawRoundRect(bar, line / 2, line / 2, paint);
-            int surface = dark ? 0xff202723 : 0xffffffff;
+            float corner = w * (preset == ThemePreset.TECHNOLOGY ? 0.04f : 0.08f);
             for (int i = 0; i < 3; i++) {
                 float top = h * 0.3f + i * h * 0.19f;
-                paint.setColor(surface);
+                paint.setColor(colors.surface);
                 bar.set(pad, top, w - pad, top + h * 0.15f);
-                canvas.drawRoundRect(bar, w * 0.08f, w * 0.08f, paint);
-                paint.setColor(Ui.alpha(accent, dark ? .55f : .35f));
+                canvas.drawRoundRect(bar, corner, corner, paint);
+                paint.setColor(Ui.alpha(colors.accent, dark ? .75f : .55f));
                 canvas.drawCircle(pad + h * 0.075f, top + h * 0.075f, h * 0.045f, paint);
+            }
+        }
+
+        private static final class PreviewColors {
+            final int page, surface, ink, accent;
+            final CircuitBackground circuits;
+
+            PreviewColors(Context base, ThemePreset preset, boolean dark) {
+                Configuration config = new Configuration(base.getResources().getConfiguration());
+                config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
+                    | (dark ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
+                Context context = base.createConfigurationContext(config);
+                page = preset.color(context, R.color.page_background, dark);
+                surface = preset.color(context, R.color.surface, dark);
+                ink = preset.color(context, R.color.ink, dark);
+                accent = preset.color(context, R.color.accent, dark);
+                circuits = preset == ThemePreset.TECHNOLOGY
+                    ? new CircuitBackground(context.getResources().getDisplayMetrics().density * .24f, page, accent, dark)
+                    : null;
             }
         }
     }

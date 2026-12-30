@@ -20,6 +20,8 @@
     <color name="danger_fill">#B3261E</color>
     <color name="scrim">#99000000</color>
     <color name="accent_blue">#A9C3FF</color>
+    <color name="accent_technology">#7BDEEF</color>
+    <color name="accent_lovebirds">#C1D990</color>
     <color name="accent_yellow">#EFCF6A</color>
     <color name="accent_gray">#D3D6DA</color>
     <color name="notification_text_primary">#FFFFFFFF</color>

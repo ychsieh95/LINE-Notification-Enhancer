@@ -224,7 +224,9 @@ public final class ControlCenterActivity extends InformationActivity {
 
     /** Theme, accent color, and language. */
     static String appearanceSummary(android.app.Activity activity) {
+        ThemePreset preset = ThemePreset.current(activity);
+        String palette = preset == ThemePreset.CLASSIC ? ColorSettings.name(activity) : activity.getString(preset.label);
         return activity.getString(R.string.summary_pair, activity.getString(R.string.summary_pair,
-            ThemeSettings.name(activity), ColorSettings.name(activity)), LanguageSettings.summaryName(activity));
+            ThemeSettings.name(activity), palette), LanguageSettings.summaryName(activity));
     }
 }

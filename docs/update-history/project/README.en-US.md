@@ -4,6 +4,24 @@
 
 This file records repository, tooling, documentation-maintenance, test-infrastructure, and coding-agent changes that do not belong in the update history bundled with the app. Use the same version groups and English-title ordering rules as the app history, keep this file aligned with README.zh-TW.md, and do not bundle either project-history file into the APK.
 
+## 1.2.12 (2026-12-30)
+
+### 1.2.12 production release
+
+Prepared the 1.2.12 Google Play Production release with version code 33 and the 2026-12-30 release date. The release introduces the Technology and Lovebirds themes. Updated the bilingual release documentation and archived the signed Play upload bundle, matching R8 mapping, and verification records in releases/version-33 (1.2.12). Marked the left and right placement of the Lovebirds menu decoration as intentional so that the release lint check reports no issues.
+
+### Agent instructions for deploying the website
+
+The agent instructions in both languages now describe how to deploy the HoleyCC website by pushing its image and recreating its container on the server with the docker-operate.sh scripts, when to do it, and how to check the live page afterwards.
+
+### Screenshot refresh for 1.2.12
+
+Copied the screenshot set to docs/store-listing/screenshots/version-33 (1.2.12), keeping every earlier set unchanged, and updated the English and Traditional Chinese README links. Recaptured the seven English (US) and Traditional Chinese (Taiwan) app screens on an Android 16 emulator from the release source with fictional data, and copied them to the HoleyCC website. capture.sh now also captures the conversation list in the Technology theme and Appearance in the Lovebirds theme. In all six Play Store styles, the 05 panel now shows these two captures as overlapping phones with its existing copy, over the background rebuilt from each style's source panorama. The other six panels keep their composition and copy, with only the embedded app capture replaced.
+
+### Theme documentation and verification
+
+The bilingual README files describe the app themes and how their settings are saved. The debug demo can open an empty conversation list and preview a chosen theme using fictional or empty data. The Lovebirds demo has repeatable perching and flight scenes and can show each menu decoration on demand. The theme device test checks that the Lovebirds background stays behind the controls and checks the new palettes and the circuit-board background in Light and Dark and verifies that returning to Classic restores its saved accent.
+
 ## 1.2.11 (2026-12-28)
 
 ### 1.2.11 production release

@@ -6,6 +6,12 @@ This file supplies the app’s English timeline and contains only changes that a
 
 Use `## VERSION (YYYY-MM-DD)` for release groups, newest release first (one group per version), for example `## alpha 1.1 (2026-10-31)`. Use `### Change title` for cards, followed by plain-text paragraphs. Blank lines separate paragraphs; other Markdown formatting is not rendered. Sort change titles alphabetically in English within each version, and mirror that order in README.zh-TW.md. Keep versions, release dates, and changes consistent across languages. Unsupported app languages use English. Dates appear only in version release headings, not in individual change titles. The installed version entry must match version.properties. A single upcoming version may appear first with `Unreleased` instead of a release date. Release files are archived separately from later local development builds.
 
+## 1.2.12 (2026-12-30)
+
+### Technology and Lovebirds themes
+
+In Control center → Appearance, choose Classic, Technology, or Lovebirds. Classic keeps your current colors, Technology uses graphite and ice blue with a circuit-board background and outlined cards, and Lovebirds uses warm cream, peach, and leaf green with rounded cards. In Lovebirds, Caibi and Doubi appear in the theme picker and when Conversations is empty. They can also fly or perch at random positions in the backgrounds of Conversations, chat previews, and settings, with front, side, and rear views. They sometimes land on the upper edge of an option menu or peek around a corner. When Android animations are off, the birds stay still. Each theme supports the system appearance, Light, and Dark. The theme choice is saved on this device.
+
 ## 1.2.11 (2026-12-28)
 
 ### Drag to change the call button order

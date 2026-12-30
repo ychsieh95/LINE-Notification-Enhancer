@@ -25,6 +25,10 @@
     <string name="app_icon_organizer">Organizer</string>
     <string name="theme_intro">Choose the theme, accent color, app icon, and language.</string>
     <string name="theme_mode">Appearance mode</string>
+    <string name="theme_preset">App theme</string>
+    <string name="theme_classic">Classic</string>
+    <string name="theme_technology">Technology</string>
+    <string name="theme_lovebirds">Lovebirds</string>
     <string name="accent_color">Accent color</string>
     <string name="features">Features</string>
     <string name="view_features">View feature details</string>

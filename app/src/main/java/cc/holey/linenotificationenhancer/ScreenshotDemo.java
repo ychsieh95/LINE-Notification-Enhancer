@@ -29,6 +29,26 @@ final class ScreenshotDemo {
     static String theme() { Object value = call("theme"); return "dark".equals(value) ? "dark" : "white"; }
     /** The demo's accent color; green unless a capture asks for another. */
     static String color() { Object value = call("color"); return value instanceof String ? (String) value : "green"; }
+    static ThemePreset preset() {
+        Object value = call("preset");
+        return value instanceof ThemePreset ? (ThemePreset) value : ThemePreset.CLASSIC;
+    }
+    static String birdScene() {
+        Object value = call("birdScene");
+        return value instanceof String ? (String) value : "perch";
+    }
+    static String menuBird() {
+        Object value = call("menuBird");
+        return value instanceof String ? (String) value : "";
+    }
+    static void setPreset(ThemePreset preset) {
+        if (controller == null) return;
+        try {
+            controller.getDeclaredMethod("setPreset", ThemePreset.class).invoke(null, preset);
+        } catch (ReflectiveOperationException ignored) {
+            // The controller is absent from production builds.
+        }
+    }
     static String locale() { Object value = call("locale"); return value instanceof String ? (String) value : null; }
     static void setLocale(String locale) {
         try {

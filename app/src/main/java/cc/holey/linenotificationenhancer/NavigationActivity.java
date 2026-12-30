@@ -4,11 +4,14 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.PixelCopy;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 /**
@@ -21,6 +24,7 @@ public abstract class NavigationActivity extends Activity {
     private String appliedLocales;
     private int appliedNight;
     private String appliedColor;
+    private ThemePreset appliedPreset;
     private Object screenCaptureCallback;
     /** A picture of the page as it was before {@link #restart}, which the rebuilt page fades out over itself. */
     private static Bitmap handoff;
@@ -31,6 +35,7 @@ public abstract class NavigationActivity extends Activity {
     protected int ACCENT, INK, MUTED, BG;
     @Override protected void attachBaseContext(Context base) {
         appliedColor = ColorSettings.value(base);
+        appliedPreset = ThemePreset.current(base);
         Context localized = ThemeSettings.context(AppState.localized(base));
         appliedNight = localized.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
         appliedLocales = localized.getResources().getConfiguration().getLocales().toLanguageTags();
@@ -46,6 +51,18 @@ public abstract class NavigationActivity extends Activity {
         Bitmap picture = handoff;
         handoff = null;
         if (picture != null) fadeFrom(picture);
+    }
+
+    private Drawable pageBackground() {
+        if (appliedPreset != ThemePreset.TECHNOLOGY) return new ColorDrawable(BG);
+        return new CircuitBackground(getResources().getDisplayMetrics().density, BG, ACCENT, ColorSettings.dark(this));
+    }
+
+    protected void setPageBackground(FrameLayout root) {
+        root.setBackground(pageBackground());
+        if (appliedPreset == ThemePreset.LOVEBIRDS) {
+            root.addView(new LovebirdsBackground(this), new FrameLayout.LayoutParams(-1, -1));
+        }
     }
 
     /**
@@ -127,7 +144,8 @@ public abstract class NavigationActivity extends Activity {
         // Finishes a Support development contribution left pending or unconsumed; nothing happens otherwise.
         ContributionBilling.resumed(this);
         String current = AppState.localized(this).getResources().getConfiguration().getLocales().toLanguageTags();
-        if (!current.equals(appliedLocales) || ThemeSettings.nightMode(this) != appliedNight || !ColorSettings.value(this).equals(appliedColor)) restart();
+        if (!current.equals(appliedLocales) || ThemeSettings.nightMode(this) != appliedNight
+                || ThemePreset.current(this) != appliedPreset || !ColorSettings.value(this).equals(appliedColor)) restart();
     }
     @Override protected void onStart() {
         super.onStart();

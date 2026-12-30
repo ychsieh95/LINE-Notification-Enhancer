@@ -4,7 +4,7 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 APP_ID="cc.holey.linenotificationenhancer.debug"
 COMPONENT="$APP_ID/cc.holey.linenotificationenhancer.ScreenshotDemoActivity"
-ALL_SCENARIOS="home,conversations,conversation-detail,settings,themes,notification-layout,app-icons"
+ALL_SCENARIOS="home,conversations,conversation-detail,settings,themes,notification-layout,app-icons,theme-technology,theme-lovebirds"
 SCENARIOS="$ALL_SCENARIOS"
 LOCALE="all"
 OUTPUT="$ROOT/docs/store-listing/screenshots"
@@ -29,7 +29,8 @@ Usage: docs/store-listing/screenshots/capture.sh [options]
                          Capture both languages or one locale (default: all).
   --scenarios LIST       Comma-separated subset: home,conversations,
                          conversation-detail,settings,themes,
-                         notification-layout,app-icons.
+                         notification-layout,app-icons,theme-technology,
+                         theme-lovebirds.
   --no-start             Do not start an emulator; requires --serial.
   --keep-emulator        Keep an emulator started by this script running.
   --timeout SECONDS      Boot/readiness timeout (default: 180).
@@ -79,7 +80,8 @@ IFS=',' read -r -a scenario_list <<< "$SCENARIOS"
 declare -A filenames=( [home]="01-home.png" [conversations]="02-conversations.png"
     [conversation-detail]="03-conversation-detail.png" [settings]="04-settings.png"
     [themes]="05-themes.png" [notification-layout]="06-notification-layout.png"
-    [app-icons]="07-app-icons.png" )
+    [app-icons]="07-app-icons.png" [theme-technology]="08-theme-technology.png"
+    [theme-lovebirds]="09-theme-lovebirds.png" )
 for scenario in "${scenario_list[@]}"; do
     [[ -n "${filenames[$scenario]:-}" ]] || die "unsupported scenario: $scenario"
 done
@@ -154,9 +156,14 @@ for locale in "${locales[@]}"; do
     locale_output="$OUTPUT/$locale"
     mkdir -p "$locale_output"
     for scenario in "${scenario_list[@]}"; do
-        marker="screenshot-ready:$scenario"
+        page=$scenario; extras=()
+        case "$scenario" in
+            theme-technology) page=conversations; extras=(--es preset technology --es theme dark) ;;
+            theme-lovebirds) page=themes; extras=(--es preset lovebirds) ;;
+        esac
+        marker="screenshot-ready:$page"
         "$ADB" -s "$SERIAL" shell am force-stop "$APP_ID"
-        start_output="$($ADB -s "$SERIAL" shell am start -W -n "$COMPONENT" --es scenario "$scenario" --es locale "$locale" 2>&1)" || die "could not start '$locale/$scenario': $start_output"
+        start_output="$($ADB -s "$SERIAL" shell am start -W -n "$COMPONENT" --es scenario "$page" --es locale "$locale" "${extras[@]}" 2>&1)" || die "could not start '$locale/$scenario': $start_output"
         deadline=$((SECONDS + 30)); ready=false
         while ((SECONDS < deadline)); do
             remote="/data/local/tmp/line-enhancer-window.xml"

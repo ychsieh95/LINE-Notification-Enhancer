@@ -118,10 +118,12 @@ docs/store-listing/screenshots/capture.sh \
 | `themes` | 外觀：主題、強調色、應用程式圖示與語言 | `05-themes.png` |
 | `notification-layout` | 原生與對齊的通知版面 | `06-notification-layout.png` |
 | `app-icons` | 應用程式圖示顏色與預覽 | `07-app-icons.png` |
+| `theme-technology` | 「科技」主題的聊天室列表（深色） | `08-theme-technology.png` |
+| `theme-lovebirds` | 「愛情鳥」主題的外觀頁面 | `09-theme-lovebirds.png` |
 
 `--locale all` 會分別擷取 English (US) 與繁體中文（台灣）版本，並將上表每個檔案寫入指定輸出目錄下的 `en-US/` 與 `zh-TW/`。若只要一種語言，請使用 `--locale en-US` 或 `--locale zh-TW`，檔案會寫入對應的語系子目錄。
 
-手動檢查時，僅限偵錯版本的 `ScreenshotDemoActivity` 也接受 `--es theme dark` 與 `--es color blue`、`yellow` 或 `gray`，以深色主題或其他強調色顯示虛構資料。`capture.sh` 一律使用淺色主題與預設的綠色強調色。`--es scenario support-thanks` 會開啟「贊助開發」，並像剛完成贊助一樣播放愛情鳥感謝動畫，不會實際購買；此情境僅供手動檢查，不會擷取截圖。`--es scenario support-tiers` 會開啟「贊助開發」，並在建置指令稿的版本中以虛構價格顯示四種贊助金額；同樣僅供手動檢查。
+手動檢查時，僅限偵錯版本的 `ScreenshotDemoActivity` 也接受 `--es theme dark` 與 `--es color blue`、`yellow` 或 `gray`，以深色主題或其他強調色顯示虛構資料。`capture.sh` 使用「經典」主題的淺色外觀與預設的綠色強調色；`theme-technology` 與 `theme-lovebirds` 則例外，用於 Play 商店主題畫面中的兩支手機。`--es scenario support-thanks` 會開啟「贊助開發」，並像剛完成贊助一樣播放愛情鳥感謝動畫，不會實際購買；此情境僅供手動檢查，不會擷取截圖。`--es scenario support-tiers` 會開啟「贊助開發」，並在建置指令稿的版本中以虛構價格顯示四種贊助金額；同樣僅供手動檢查。
 
 本專案沒有 `notifications` 截圖情境。應用程式實作的是強化後的 Android 系統通知，並沒有應用程式內通知頁面；憑空製作此頁面會誤導產品功能。
 

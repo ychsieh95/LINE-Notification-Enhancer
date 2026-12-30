@@ -19,6 +19,8 @@ final class ColorSettings {
         return "blue".equals(value) ? 0 : "yellow".equals(value) ? 2 : "gray".equals(value) ? 3 : 1;
     }
     static int style(Context context) {
+        ThemePreset preset = ThemePreset.current(context);
+        if (preset != ThemePreset.CLASSIC) return preset.style;
         return new int[] {R.style.AccentBlue, R.style.AccentGreen, R.style.AccentYellow, R.style.AccentGray}[index(context)];
     }
     static String name(Context context) {
@@ -49,10 +51,14 @@ final class ColorSettings {
     }
 
     static int color(Context context, int resource) {
+        return ThemePreset.current(context).color(context, resource, dark(context));
+    }
+
+    static int classicColor(Context context, int resource, boolean dark) {
         int index = index(context);
         if (resource == R.color.accent)
             return context.getColor(new int[] {R.color.accent_blue, R.color.accent, R.color.accent_yellow, R.color.accent_gray}[index]);
-        if (dark(context)) {
+        if (dark) {
             if (resource == R.color.page_background) return DARK_PAGE[index];
             if (resource == R.color.surface) return DARK_SURFACE[index];
             if (resource == R.color.neutral_surface) return DARK_NEUTRAL[index];

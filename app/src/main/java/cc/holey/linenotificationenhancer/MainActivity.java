@@ -173,7 +173,7 @@ public final class MainActivity extends NavigationActivity {
         listInsets = null; chatInsets = null;
         clearChat();
         root = new FrameLayout(this);
-        root.setBackgroundColor(BG);
+        setPageBackground(root);
         // The page itself takes the first focus, so the search field does not open the keyboard on arrival.
         root.setFocusableInTouchMode(true);
         root.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
@@ -935,7 +935,7 @@ public final class MainActivity extends NavigationActivity {
         LinearLayout actions = StyledDialogs.actions(this);
         StyledDialogs.action(this, actions, R.string.cancel, () -> shown[0].cancel()).setId(android.R.id.button2);
         content.addView(actions, Ui.fill());
-        shown[0] = StyledDialogs.present(this, content, null);
+        shown[0] = StyledDialogs.presentMenu(this, content);
         return shown[0];
     }
 
@@ -1005,7 +1005,8 @@ public final class MainActivity extends NavigationActivity {
         empty.setId(R.id.empty_state);
         empty.setGravity(Gravity.CENTER_HORIZONTAL);
         empty.setPadding(dp(12), dp(8), dp(12), dp(24));
-        empty.addView(new Ui.Bubbles(this), new LinearLayout.LayoutParams(-1, dp(180)));
+        View artwork = ThemePreset.current(this) == ThemePreset.LOVEBIRDS ? ThemePreset.birds(this) : new Ui.Bubbles(this);
+        empty.addView(artwork, new LinearLayout.LayoutParams(-1, dp(180)));
         TextView heading = Ui.heading(this, getText(R.string.empty_heading), Ui.Type.TITLE, INK);
         heading.setGravity(Gravity.CENTER);
         empty.addView(heading, margins(Ui.fill(), 0, 8, 0, 0));
@@ -1080,7 +1081,7 @@ public final class MainActivity extends NavigationActivity {
         LinearLayout actions = StyledDialogs.actions(this);
         StyledDialogs.primary(this, actions, R.string.done, false, () -> shown[0].dismiss()).setId(android.R.id.button1);
         content.addView(actions, Ui.fill());
-        shown[0] = StyledDialogs.present(this, content, null);
+        shown[0] = StyledDialogs.presentMenu(this, content);
     }
 
     // ---------------------------------------------------------------- one conversation
@@ -1525,7 +1526,7 @@ public final class MainActivity extends NavigationActivity {
         LinearLayout actions = StyledDialogs.actions(this);
         StyledDialogs.primary(this, actions, R.string.done, false, () -> shown[0].dismiss()).setId(android.R.id.button1);
         content.addView(actions, Ui.fill());
-        shown[0] = StyledDialogs.present(this, content, null);
+        shown[0] = StyledDialogs.presentMenu(this, content);
         return shown[0];
     }
 

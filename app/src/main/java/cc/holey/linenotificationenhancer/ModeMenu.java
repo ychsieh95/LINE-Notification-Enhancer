@@ -111,13 +111,17 @@ final class ModeMenu {
             sheet.addView(row, rowLayout);
         }
         int sheetWidth = Math.min(host.getWidth(), Ui.dp(activity, 560));
-        overlay.addView(sheet, new FrameLayout.LayoutParams(sheetWidth, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+        View menuSurface = LovebirdsMenu.decorate(sheet);
+        overlay.addView(menuSurface, new FrameLayout.LayoutParams(sheetWidth, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         host.addView(overlay, new ViewGroup.LayoutParams(-1, -1));
 
-        sheet.measure(View.MeasureSpec.makeMeasureSpec(sheetWidth, View.MeasureSpec.EXACTLY),
+        menuSurface.measure(View.MeasureSpec.makeMeasureSpec(sheetWidth, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         int sheetHeight = sheet.getMeasuredHeight(), sheetTop = host.getHeight() - sheetHeight;
-        int gap = Ui.dp(activity, 16), minTop = topInset + Ui.dp(activity, 8), scrollFrom = list.getScrollY(), scrollDistance = 0;
+        int slide = menuSurface.getMeasuredHeight();
+        int shelf = slide - sheetHeight;
+        int gap = Math.max(Ui.dp(activity, 16), shelf + Ui.dp(activity, 4));
+        int minTop = topInset + Ui.dp(activity, 8), scrollFrom = list.getScrollY(), scrollDistance = 0;
         int targetTop = cardTop;
         if (ModeMenuMotions.SCROLL.equals(motion)) {
             View pageContent = list.getChildAt(0);
@@ -128,6 +132,9 @@ final class ModeMenu {
         } else if (ModeMenuMotions.FLOAT.equals(motion)) {
             targetTop = ModeMenuMotions.floatTop(cardTop, card.getHeight(), sheetTop, gap, minTop);
         }
+        View bird = menuSurface.findViewById(R.id.theme_menu_bird);
+        if (bird != null && targetTop < sheetTop && targetTop + card.getHeight() * 1.03f > sheetTop - shelf)
+            bird.setVisibility(View.INVISIBLE);
         int scrolled = scrollDistance;
 
         card.setAlpha(0f);
@@ -141,8 +148,8 @@ final class ModeMenu {
             android.animation.ObjectAnimator move = android.animation.ObjectAnimator.ofInt(list, "scrollY", scrollFrom, scrollFrom + scrolled);
             move.setDuration(320); move.setInterpolator(ease); move.start();
         }
-        sheet.setTranslationY(sheetHeight);
-        sheet.animate().translationY(0f).setStartDelay(60).setDuration(320).setInterpolator(ease).start();
+        menuSurface.setTranslationY(slide);
+        menuSurface.animate().translationY(0f).setStartDelay(60).setDuration(320).setInterpolator(ease).start();
 
         ModeMenu[] menu = new ModeMenu[1];
         Runnable remove = () -> {
@@ -157,7 +164,7 @@ final class ModeMenu {
             menu[0].open = false;
             if (closed != null) closed.run();
             scrim.animate().alpha(0f).setDuration(220).start();
-            sheet.animate().translationY(sheetHeight).setStartDelay(0).setDuration(240).setInterpolator(ease).start();
+            menuSurface.animate().translationY(slide).setStartDelay(0).setDuration(240).setInterpolator(ease).start();
             if (scrolled > 0) {
                 // Put the list back where it was while the row settles into it.
                 android.animation.ObjectAnimator back = android.animation.ObjectAnimator.ofInt(list, "scrollY", list.getScrollY(), scrollFrom);

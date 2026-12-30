@@ -165,7 +165,13 @@ final class Ui {
     /** A grouped surface for rows: rounded, clipped so row ripples follow the corners. */
     static LinearLayout group(Context c) {
         LinearLayout group = vertical(c);
-        group.setBackground(rounded(c, color(c, R.color.surface), 24));
+        ThemePreset preset = ThemePreset.current(c);
+        int fill = color(c, R.color.surface);
+        if (preset == ThemePreset.TECHNOLOGY) {
+            group.setBackground(outlined(c, fill, color(c, R.color.divider), 1, 14));
+        } else {
+            group.setBackground(rounded(c, fill, preset == ThemePreset.LOVEBIRDS ? 28 : 24));
+        }
         group.setClipToOutline(true);
         return group;
     }

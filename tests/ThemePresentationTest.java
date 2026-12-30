@@ -19,9 +19,11 @@ public final class ThemePresentationTest extends Instrumentation {
         android.content.SharedPreferences prefs = AppState.prefs(getTargetContext());
         boolean hadTheme = prefs.contains("theme"); String original = prefs.getString("theme", "system");
         boolean hadColor = prefs.contains("color"); String originalColor = prefs.getString("color", "green");
+        String originalPreset = prefs.getString(ThemePreset.KEY, null);
         final boolean restoreSaved = restoreChoice == null ? hadTheme : !restoreChoice.equals("default");
         final String restoreValue = restoreChoice == null ? original : restoreChoice;
         try {
+            ui(() -> prefs.edit().remove(ThemePreset.KEY).apply());
             for (int index = 0; index < 3; index++) {
                 ThemeActivity theme = (ThemeActivity) open(ThemeActivity.class, true);
                 Activity changed = choose(theme, index);
@@ -38,18 +40,70 @@ public final class ThemePresentationTest extends Instrumentation {
                 }
                 Activity control = open(ControlCenterActivity.class, true); verify(control, dark);
             }
-            result.putString("stream", "PASS: White/Dark/System persistence and recreation with all four color palettes, tinted dark surfaces, inline native controls, dialogs, and fresh pages\n");
+            verifyPresets(prefs);
+            result.putString("stream", "PASS: White/Dark/System and preset persistence, Classic accents, tinted surfaces, native controls, dialogs, and fresh pages\n");
         } catch (Throwable failure) {
             code = Activity.RESULT_CANCELED; result.putString("stream", "FAIL: " + failure + "\n");
         } finally {
             ui(() -> {
                 android.content.SharedPreferences.Editor edit = prefs.edit();
                 if (restoreSaved) edit.putString("theme", restoreValue); else edit.remove("theme");
-                if (hadColor) edit.putString("color", originalColor); else edit.remove("color"); edit.apply();
+                if (hadColor) edit.putString("color", originalColor); else edit.remove("color");
+                if (originalPreset != null) edit.putString(ThemePreset.KEY, originalPreset); else edit.remove(ThemePreset.KEY);
+                edit.apply();
                 for (Activity activity : opened) if (!activity.isFinishing() && !activity.isDestroyed()) activity.finish();
             });
         }
         finish(code, result);
+    }
+
+    private void verifyPresets(SharedPreferences prefs) {
+        ui(() -> prefs.edit().putString("theme", "white").putString("color", "blue").apply());
+        Activity appearance = open(ThemeActivity.class, true);
+        check(ThemePreset.current(appearance) == ThemePreset.CLASSIC, "An existing setup should open in Classic");
+        for (ThemePreset preset : new ThemePreset[] {ThemePreset.TECHNOLOGY, ThemePreset.LOVEBIRDS}) {
+            appearance = choosePreset(appearance, preset);
+            for (int mode = 0; mode < 2; mode++) {
+                appearance = choose(appearance, mode);
+                Activity page = appearance;
+                boolean dark = mode == 1;
+                ui(() -> {
+                    check(page.findViewById(R.id.theme_lovebirds_artwork) instanceof ImageView, "Missing birds preview");
+                    check(page.findViewById(R.id.color_blue) == null, "A fixed palette showed Classic accents");
+                    check("blue".equals(prefs.getString("color", "")), "A preset overwrote the Classic accent");
+                    int expected = preset == ThemePreset.TECHNOLOGY ? (dark ? 0xff10161e : 0xffedf4f7)
+                        : (dark ? 0xff1d1e17 : 0xfffff7e6);
+                    check(((NavigationActivity) page).BG == expected, "Wrong page background for " + preset);
+                    ViewGroup content = page.findViewById(android.R.id.content);
+                    boolean circuits = content.getChildAt(0).getBackground() instanceof CircuitBackground;
+                    check(circuits == (preset == ThemePreset.TECHNOLOGY), "Wrong background artwork for " + preset);
+                    ViewGroup root = (ViewGroup) content.getChildAt(0);
+                    View birds = root.findViewById(R.id.theme_lovebirds_background);
+                    if (preset == ThemePreset.LOVEBIRDS) {
+                        check(birds instanceof LovebirdsBackground && root.getChildAt(0) == birds
+                            && !birds.isClickable(), "Lovebirds must draw behind the controls without taking taps");
+                    } else check(birds == null, "Lovebirds appeared in another theme");
+                    android.util.TypedValue accent = new android.util.TypedValue();
+                    page.getTheme().resolveAttribute(android.R.attr.colorAccent, accent, true);
+                    check(accent.data == ((NavigationActivity) page).ACCENT, "Native accent differs from " + preset);
+                });
+            }
+        }
+        appearance = choosePreset(appearance, ThemePreset.CLASSIC);
+        Activity classic = appearance;
+        ui(() -> check(((Ui.SelectableTile) classic.findViewById(R.id.color_blue)).isChecked(), "Classic accent was not restored"));
+    }
+
+    private Activity choosePreset(Activity activity, ThemePreset preset) {
+        ActivityMonitor monitor = addMonitor(activity.getClass().getName(), null, false);
+        ui(() -> activity.findViewById(preset.id).performClick());
+        Activity changed = waitForMonitorWithTimeout(monitor, 5000);
+        removeMonitor(monitor);
+        check(changed != null, "Selecting " + preset + " did not recreate Appearance");
+        opened.add(changed);
+        waitForIdleSync();
+        check(preset.value.equals(AppState.prefs(changed).getString(ThemePreset.KEY, "")), "Preset was not saved");
+        return changed;
     }
     private Activity open(Class<? extends Activity> page, boolean fresh) {
         Intent intent = new Intent(getTargetContext(), page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

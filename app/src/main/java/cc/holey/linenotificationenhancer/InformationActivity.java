@@ -32,7 +32,7 @@ public abstract class InformationActivity extends NavigationActivity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(BG);
+        setPageBackground(root);
 
         scroll = new ScrollView(this);
         scroll.setId(R.id.information_scroll);
